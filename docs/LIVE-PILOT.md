@@ -14,22 +14,22 @@ vs pinned) are therefore still unverified.
 
 ## Commands
 - `plan` — print the call plan; no network.
-- `discover DIR --live` — one counted metadata read (max 3 per run directory); both
+- `discover --live` — one counted metadata read (max 3 per run directory); both
   `gpt-oss-120b` and `qwen3.6-35b-a3b` must be listed by exact alias, else refuse.
-  Digest/revision fields are recorded if exposed; otherwise identity is `alias-only`.
-- `run DIR --live --reviewed-head SHA` — live generation. Requires the exact reviewed,
+  Digest/revision fields are recorded if exposed; otherwise identity is `alias-only`. The first identity is kept in `models.json`; a resume whose exposed identity differs is refused.
+- `run --live --reviewed-head SHA` — live generation. Requires the exact reviewed,
   clean git head. Resumable; never repeats a call.
 - `export DIR --out replay.jsonl`, then `communications-probe golden replay ...` scores it
   as `imported_real` with the existing harness.
 
 ## Safety rules (each has a test)
-Origin pinned to `http://192.168.10.104:8080` (no other host/port/scheme/userinfo/path);
+Live actions always use the single run directory `docs/results/live-pilot` (no other directory is accepted, so a new directory cannot reset the budget); the ledger there must travel with any machine that resumes. An exclusive `run.lock` is held across discovery and generation; a second owner, or a stale lock after a crash, is refused. Origin pinned to `http://192.168.10.104:8080` (no other host/port/scheme/userinfo/path);
 no proxies, credentials or redirects (3xx is a recorded error and is not followed);
 150-attempt cap counted from an append-only ledger across resumes, failed and uncertain
 attempts included; intent is fsynced before each send; a timeout or dropped reply is
 `uncertain`, stops the run, and blocks any resume; a crash leaving intent without
 outcome blocks resume; duplicate call ids refused; a changed plan needs a new directory.
-Missing usage/cost/latency stay null. Expected answers never leave the machine.
+Missing usage/cost/latency stay null. `end_to_end_latency_ms` is always null (the documented boundary is not measured); HTTP round-trip `wall_ms` stays in the ledger only. A crash-left intent is exported as failed/unknown evidence. Expected answers never leave the machine.
 
 ## Declared policy
 Serial; temperature 0; `max_tokens` 2048; 60 s timeout; no retries; three cases

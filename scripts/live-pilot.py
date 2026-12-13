@@ -8,6 +8,7 @@ append-only ledger *before* it is sent; the total across resumes is capped, and
 an unknown outcome stops the run for good (no retry, no duplicate).
 """
 import argparse
+import contextlib
 import hashlib
 import http.client
 import json
@@ -21,6 +22,7 @@ import urllib.parse
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 PROBE = ROOT / 'target/release/communications-probe'
+RUN_DIR = ROOT / 'docs/results/live-pilot'  # the one budget identity; the CLI accepts no other
 ALLOWED = ('192.168.10.104', 8080)
 DEFAULT_ENDPOINT = 'http://192.168.10.104:8080'
 MODEL_A, MODEL_B = 'gpt-oss-120b', 'qwen3.6-35b-a3b'
@@ -151,6 +153,22 @@ class Ledger:
             raise Refused('a call has intent but no recorded outcome (crash?); not resuming')
 
 
+@contextlib.contextmanager
+def owned(outdir: pathlib.Path):
+    """Exclusive run ownership (portable O_EXCL lock). A stale lock fails closed."""
+    outdir.mkdir(parents=True, exist_ok=True)
+    try:
+        fd = os.open(outdir / 'run.lock', os.O_CREAT | os.O_EXCL | os.O_RDWR)
+    except FileExistsError:
+        raise Refused('run directory is owned by another process (or a crashed one); '
+                      'inspect the ledger, then remove run.lock by hand') from None
+    try:
+        yield
+    finally:
+        os.close(fd)
+        (outdir / 'run.lock').unlink(missing_ok=True)
+
+
 def request_bytes(case: str, arm: str) -> bytes:
     return subprocess.run([str(PROBE), 'golden', 'request', case, CONTEXT, arm],
                           capture_output=True, check=True).stdout
@@ -167,15 +185,20 @@ def verify_models(listing: bytes, wanted=(MODEL_A, MODEL_B)) -> dict:
 
 
 def discover(client: Client, outdir: pathlib.Path) -> dict:
+    with owned(outdir):
+        return _discover(client, outdir)
+
+
+def _discover(client: Client, outdir: pathlib.Path) -> dict:
     """One metadata-only model-list read; counted, bounded, never loads a model."""
-    outdir.mkdir(parents=True, exist_ok=True)
     ledger = Ledger(outdir / 'ledger.jsonl')
     if len(ledger.of('metadata_read')) >= MAX_METADATA_READS:
         raise Refused('metadata read cap reached')
     ledger.append({'kind': 'metadata_read', 'at': time.time()})
     listing = client.get_models()
     identity = {'listing_sha256': digest(listing), 'models': verify_models(listing)}
-    (outdir / 'models.json').write_text(json.dumps(identity, indent=2, sort_keys=True) + '\n')
+    if not (outdir / 'models.json').exists():  # first identity is kept; later reads are compared, never overwritten
+        (outdir / 'models.json').write_text(json.dumps(identity, indent=2, sort_keys=True) + '\n')
     return identity
 
 
@@ -233,13 +256,22 @@ def gate(reviewed_head: str) -> None:
 
 
 def run(client: Client, outdir: pathlib.Path, calls: list[dict], cap: int = MAX_CALLS) -> int:
-    identity = discover(client, outdir)
+    with owned(outdir):
+        return _run(client, outdir, calls, cap)
+
+
+def _run(client: Client, outdir: pathlib.Path, calls: list[dict], cap: int) -> int:
+    identity = _discover(client, outdir)
     manifest = {'plan_sha256': digest(dumps(calls).encode()), 'cap': cap, 'settings': SETTINGS,
                 'timeout_s': TIMEOUT_S, 'context': CONTEXT, 'models': identity,
                 'provider': PROVIDER, 'cases': sorted({c['case'] for c in calls})}
     path = outdir / 'manifest.json'
-    if path.exists() and json.loads(path.read_text())['plan_sha256'] != manifest['plan_sha256']:
-        raise Refused('manifest differs from the existing run; use a new directory')
+    if path.exists():
+        old = json.loads(path.read_text())
+        if old['plan_sha256'] != manifest['plan_sha256']:
+            raise Refused('plan differs from the existing run')
+        if old['models']['models'] != identity['models']:
+            raise Refused('exposed model identity changed since the run began; not resuming')
     if not path.exists():
         path.write_text(json.dumps(manifest, indent=2, sort_keys=True) + '\n')
     ledger = Ledger(outdir / 'ledger.jsonl')
@@ -257,7 +289,10 @@ def export(outdir: pathlib.Path, dest: pathlib.Path) -> int:
     calls = {c['call_id']: c for c in plan(manifest['cases'])}
     lines = []
     for intent in ledger.of('intent'):
-        call, out = calls[intent['call_id']], ledger.outcome(intent['call_id'])
+        call = calls[intent['call_id']]
+        out = ledger.outcome(intent['call_id']) or {  # crash left an intent: keep it as unknown evidence
+            'content': None, 'usage': {}, 'wall_ms': None,
+            'error': 'unfinished attempt: intent recorded, no outcome (crash)'}
         pinned = manifest['models']['models'][call['model']]['pinned']
         usage = out['usage'] or {}
         tokens = {k: usage.get(f) for k, f in (('actual_input_tokens', 'prompt_tokens'),
@@ -273,7 +308,7 @@ def export(outdir: pathlib.Path, dest: pathlib.Path) -> int:
                         'usage_evidence': 'provider response usage field (unverified)' if has_usage else None,
                         **tokens, 'actual_cached_input_tokens': None, 'retry_count': 0,
                         'trial_error': out['error'], 'model_latency_ms': None,
-                        'end_to_end_latency_ms': out['wall_ms'], 'cost_usd': None, 'cost_evidence': None,
+                        'end_to_end_latency_ms': None, 'cost_usd': None, 'cost_evidence': None,
                         'cpu_time_ns': None, 'peak_rss_bytes': None}}))
     dest.write_text(''.join(line + '\n' for line in lines))
     return len(lines)
@@ -282,7 +317,8 @@ def export(outdir: pathlib.Path, dest: pathlib.Path) -> int:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('action', choices=['plan', 'discover', 'run', 'export'])
-    ap.add_argument('directory', type=pathlib.Path, nargs='?')
+    ap.add_argument('directory', type=pathlib.Path, nargs='?',
+                    help='export only: the run directory (live actions always use docs/results/live-pilot)')
     ap.add_argument('--live', action='store_true', help='allow network access')
     ap.add_argument('--reviewed-head', help='exact reviewed git head required for live runs')
     ap.add_argument('--endpoint', default=DEFAULT_ENDPOINT)
@@ -293,19 +329,19 @@ def main(argv=None) -> int:
             calls = plan()
             print(f'{len(calls)} planned calls ({sum(c["role"] == "sender" for c in calls)} sender); no network')
         elif args.action == 'export':
-            print(f'exported {export(args.directory, args.out)} trials')
+            print(f'exported {export(args.directory or RUN_DIR, args.out)} trials')
         else:
-            if not args.live or not args.directory:
-                raise Refused('network actions need a directory and --live')
+            if not args.live:
+                raise Refused('network actions need --live')
             if args.action == 'run':
                 if not args.reviewed_head:
                     raise Refused('--reviewed-head is required for live generation')
                 gate(args.reviewed_head)
             client = Client(args.endpoint)
             if args.action == 'discover':
-                print(json.dumps(discover(client, args.directory), indent=2, sort_keys=True))
+                print(json.dumps(discover(client, RUN_DIR), indent=2, sort_keys=True))
             else:
-                print(f'attempts used: {run(client, args.directory, plan())}')
+                print(f'attempts used: {run(client, RUN_DIR, plan())}')
     except (Refused, OSError, ValueError) as exc:
         print(f'refused/failed: {exc}', file=sys.stderr)
         return 1

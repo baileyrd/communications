@@ -99,9 +99,9 @@ class LiveTests(unittest.TestCase):
 
     def test_no_network_without_live_flag_or_reviewed_head(self):
         self.assertEqual(live.main(['plan']), 0)
-        self.assertEqual(live.main(['discover', str(self.tmp / 'a')]), 1)
-        self.assertEqual(live.main(['run', str(self.tmp / 'a'), '--live']), 1)
-        self.assertFalse((self.tmp / 'a').exists())
+        self.assertEqual(live.main(['discover']), 1)
+        self.assertEqual(live.main(['run', '--live']), 1)
+        self.assertFalse(live.RUN_DIR.exists())
 
     def test_discover_requires_both_exact_models(self):
         f = self.fake(models={'data': [{'id': live.MODEL_A}]})
@@ -116,6 +116,7 @@ class LiveTests(unittest.TestCase):
         f = self.fake('ok')
         n = live.run(f.client(), self.tmp / 'r', self.calls(5))
         self.assertEqual((n, len(f.posts)), (5, 5))
+        self.assertFalse((self.tmp / 'r/run.lock').exists())
         self.assertEqual(f.posts[0]['model'], live.MODEL_A)
         self.assertEqual({p['model'] for p in f.posts[1:]}, {live.MODEL_B})
         self.assertNotIn('expected', json.dumps(f.posts))  # expected answers stay local
@@ -182,6 +183,35 @@ class LiveTests(unittest.TestCase):
             m = json.loads((d / 'replay.jsonl').read_text())['metrics']
             self.assertIsNone(m['actual_input_tokens'])
             self.assertIsNone(m['usage_evidence'])
+
+    def test_concurrent_owner_is_refused_before_any_state_is_read(self):
+        f = self.fake('ok')
+        with live.owned(self.tmp / 'o'):
+            with self.assertRaises(live.Refused):
+                live.run(f.client(), self.tmp / 'o', self.calls(1))
+            with self.assertRaises(live.Refused):
+                live.discover(f.client(), self.tmp / 'o')
+        self.assertEqual(f.posts, [])
+        live.run(f.client(), self.tmp / 'o', self.calls(1))  # released after the owner exits
+
+    def test_changed_model_identity_blocks_resume(self):
+        f = self.fake('ok')
+        live.run(f.client(), self.tmp / 'i', self.calls(1))
+        f.models = {'data': [{'id': live.MODEL_A, 'digest': 'new'}, {'id': live.MODEL_B}]}
+        with self.assertRaises(live.Refused):
+            live.run(f.client(), self.tmp / 'i', self.calls(2))
+        self.assertEqual(len(f.posts), 1)
+
+    def test_export_keeps_unfinished_intent_and_leaves_end_to_end_null(self):
+        f = self.fake('ok')
+        live.run(f.client(), self.tmp / 'u', self.calls(1))
+        live.Ledger(self.tmp / 'u/ledger.jsonl').append(
+            {'kind': 'intent', 'call_id': self.calls()[1]['call_id'], 'request_sha256': 'x'})
+        dest = self.tmp / 'u/replay.jsonl'
+        self.assertEqual(live.export(self.tmp / 'u', dest), 2)
+        rows = [json.loads(line) for line in dest.read_text().splitlines()]
+        self.assertIn('unfinished', rows[1]['metrics']['trial_error'])
+        self.assertTrue(all(r['metrics']['end_to_end_latency_ms'] is None for r in rows))
 
     def test_changed_plan_needs_new_directory(self):
         f = self.fake('ok')
