@@ -9,3 +9,5 @@ description = "Task-list domain, seeded workload and independent oracle for the 
 
 [lints.rust]
 unsafe_code = "forbid"
+
+[workspace]
