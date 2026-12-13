@@ -1,0 +1,49 @@
+# Live BaileyAi pilot runner — Mill Board #795 (phase 2)
+
+`scripts/live-pilot.py` (stdlib only) is the thin live runner for the owner-approved
+bounded pilot. **No live generation has been run: 0/150 attempts.** Tests use a local
+fake server only; CI never reaches a real endpoint.
+
+## Access check (phase 1)
+One metadata GET to `http://192.168.10.104:8080/v1/models` from the Claude Code cloud
+session on 2026-12-13: connection refused immediately (curl exit 7, `--noproxy '*'`),
+no HTTP response. The destination is a private address, so this sandbox most likely
+has no route to it; this is not evidence about firewall, service or model state.
+No retry, alternate route or security change. The model list and identity (alias-only
+vs pinned) are therefore still unverified.
+
+## Commands
+- `plan` — print the call plan; no network.
+- `discover DIR --live` — one counted metadata read (max 3 per run directory); both
+  `gpt-oss-120b` and `qwen3.6-35b-a3b` must be listed by exact alias, else refuse.
+  Digest/revision fields are recorded if exposed; otherwise identity is `alias-only`.
+- `run DIR --live --reviewed-head SHA` — live generation. Requires the exact reviewed,
+  clean git head. Resumable; never repeats a call.
+- `export DIR --out replay.jsonl`, then `communications-probe golden replay ...` scores it
+  as `imported_real` with the existing harness.
+
+## Safety rules (each has a test)
+Origin pinned to `http://192.168.10.104:8080` (no other host/port/scheme/userinfo/path);
+no proxies, credentials or redirects (3xx is a recorded error and is not followed);
+150-attempt cap counted from an append-only ledger across resumes, failed and uncertain
+attempts included; intent is fsynced before each send; a timeout or dropped reply is
+`uncertain`, stops the run, and blocks any resume; a crash leaving intent without
+outcome blocks resume; duplicate call ids refused; a changed plan needs a new directory.
+Missing usage/cost/latency stay null. Expected answers never leave the machine.
+
+## Declared policy
+Serial; temperature 0; `max_tokens` 2048; 60 s timeout; no retries; three cases
+(conflict, unknown, ordering) x directions A→B, B→A (A=gpt-oss-120b, B=qwen3.6-35b-a3b)
+x 5 repetitions = 30 sender + 120 receiver calls (four arms, order shuffled per
+comparison with a string-seeded RNG). Requests are the unchanged `golden request`
+bytes (context `model_model`), sent as one user message; full HTTP body bytes and hashes
+are in the ledger.
+
+## Design decision to review
+The existing replay import requires each request's digest to equal the harness request,
+so a sender's output cannot be injected into a receiver request without a Rust change.
+This runner therefore treats the sender call as the sending model's own run of the
+conventional `model_model` request (scored and kept as the group baseline) and the four
+receiver calls as the receiving model's runs of the four arms. If review wants true
+sender→receiver chaining, that needs a contract-from-stdin path in the probe. Five
+repetitions are descriptive only; #795 stays incomplete.

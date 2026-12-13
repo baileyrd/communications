@@ -1,0 +1,316 @@
+#!/usr/bin/env python3
+"""Bounded live BaileyAi pilot runner (#795). Standard library only.
+
+No network unless `--live` is given together with the reviewed git head. The only
+destination is the approved BaileyAi llama-swap host; redirects, proxies, other
+hosts and credentials are never used. Every generation attempt is written to an
+append-only ledger *before* it is sent; the total across resumes is capped, and
+an unknown outcome stops the run for good (no retry, no duplicate).
+"""
+import argparse
+import hashlib
+import http.client
+import json
+import os
+import pathlib
+import random
+import subprocess
+import sys
+import time
+import urllib.parse
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+PROBE = ROOT / 'target/release/communications-probe'
+ALLOWED = ('192.168.10.104', 8080)
+DEFAULT_ENDPOINT = 'http://192.168.10.104:8080'
+MODEL_A, MODEL_B = 'gpt-oss-120b', 'qwen3.6-35b-a3b'
+CASES = ['conflict', 'unknown', 'ordering']
+ARMS = ['conventional', 'json', 'cbor', 'records']
+CONTEXT = 'model_model'
+REPETITIONS = 5
+MAX_CALLS = 150  # sender + receiver attempts, all phases and resumes, failures included
+MAX_METADATA_READS = 3
+SETTINGS = {'temperature': 0, 'max_tokens': 2048, 'stream': False}
+TIMEOUT_S = 60
+MAX_RESPONSE_BYTES = 4 << 20
+PROVIDER = 'baileyai-llama-swap'
+
+
+class Refused(Exception):
+    """A safety rule stopped the run before or between calls."""
+
+
+def digest(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def dumps(value) -> str:
+    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(',', ':'))
+
+
+def parse_endpoint(url: str, allowed=ALLOWED) -> tuple[str, int]:
+    """Return (host, port) only for the exact approved http origin."""
+    parts = urllib.parse.urlsplit(url)
+    ok = (parts.scheme == 'http' and not parts.username and not parts.password
+          and (parts.hostname, parts.port) == allowed
+          and parts.path in ('', '/') and not parts.query and not parts.fragment)
+    if not ok:
+        raise Refused(f'endpoint {url!r} is not the approved origin http://{allowed[0]}:{allowed[1]}')
+    return allowed
+
+
+def plan(cases=CASES, repetitions=REPETITIONS) -> list[dict]:
+    """Serial call plan: per comparison one sender call, then four matched receiver calls."""
+    calls = []
+    for rep in range(repetitions):
+        for case in cases:
+            for direction, sender, receiver in (('AB', MODEL_A, MODEL_B), ('BA', MODEL_B, MODEL_A)):
+                group = f'live/{direction}/{case}/{rep}'
+                arms = ARMS.copy()
+                random.Random(group).shuffle(arms)  # str seed: stable across runs
+                calls.append(dict(call_id=f'{group}/sender', group=group, role='sender',
+                                  case=case, arm='conventional', model=sender))
+                calls += [dict(call_id=f'{group}/{arm}', group=group, role='receiver',
+                               case=case, arm=arm, model=receiver) for arm in arms]
+    return calls
+
+
+class Client:
+    """One-origin HTTP client: no redirects, no proxies, no credentials."""
+
+    def __init__(self, endpoint: str, allowed=ALLOWED, timeout=TIMEOUT_S):
+        self.host, self.port = parse_endpoint(endpoint, allowed)
+        self.timeout = timeout
+
+    def _conn(self) -> http.client.HTTPConnection:
+        conn = http.client.HTTPConnection(self.host, self.port, timeout=self.timeout)
+        conn.connect()
+        return conn
+
+    def get_models(self) -> bytes:
+        conn = self._conn()
+        try:
+            conn.request('GET', '/v1/models')
+            resp = conn.getresponse()
+            body = resp.read(MAX_RESPONSE_BYTES)
+        finally:
+            conn.close()
+        if resp.status != 200:
+            raise Refused(f'model list returned HTTP {resp.status}')
+        return body
+
+    def post_chat(self, body: bytes) -> tuple[str, int | None, bytes]:
+        """('not_sent'|'uncertain'|'received', status, data); never retries."""
+        try:
+            conn = self._conn()
+        except OSError as exc:
+            return 'not_sent', None, repr(exc).encode()
+        try:
+            conn.request('POST', '/v1/chat/completions', body,
+                         {'Content-Type': 'application/json', 'Accept': 'application/json'})
+            resp = conn.getresponse()
+            return 'received', resp.status, resp.read(MAX_RESPONSE_BYTES)
+        except (OSError, http.client.HTTPException) as exc:
+            return 'uncertain', None, repr(exc).encode()
+        finally:
+            conn.close()
+
+
+class Ledger:
+    """Append-only JSONL: intent is durable before the send, outcome after."""
+
+    def __init__(self, path: pathlib.Path):
+        self.path = path
+        self.records = [json.loads(line) for line in path.read_text().splitlines()] if path.exists() else []
+
+    def append(self, record: dict) -> None:
+        with self.path.open('a', encoding='utf-8') as fh:
+            fh.write(dumps(record) + '\n')
+            fh.flush()
+            os.fsync(fh.fileno())
+        self.records.append(record)
+
+    def of(self, kind: str) -> list[dict]:
+        return [r for r in self.records if r['kind'] == kind]
+
+    @property
+    def attempts(self) -> int:
+        return len(self.of('intent'))
+
+    def outcome(self, call_id: str) -> dict | None:
+        found = [r for r in self.of('outcome') if r['call_id'] == call_id]
+        return found[0] if found else None
+
+    def check_resumable(self) -> None:
+        ids = [r['call_id'] for r in self.of('intent')]
+        if len(ids) != len(set(ids)):
+            raise Refused('duplicate call id in ledger')
+        if any(r['status'] == 'uncertain' for r in self.of('outcome')):
+            raise Refused('a previous call has an uncertain outcome; not resuming or retrying')
+        if set(ids) - {r['call_id'] for r in self.of('outcome')}:
+            raise Refused('a call has intent but no recorded outcome (crash?); not resuming')
+
+
+def request_bytes(case: str, arm: str) -> bytes:
+    return subprocess.run([str(PROBE), 'golden', 'request', case, CONTEXT, arm],
+                          capture_output=True, check=True).stdout
+
+
+def verify_models(listing: bytes, wanted=(MODEL_A, MODEL_B)) -> dict:
+    """Exact aliases only; records what the service exposes about each."""
+    entries = {m.get('id'): m for m in json.loads(listing).get('data', [])}
+    missing = [m for m in wanted if m not in entries]
+    if missing:
+        raise Refused(f'requested models not listed: {missing}')
+    pin_keys = ('digest', 'revision', 'sha256', 'quantization')
+    return {m: {'entry': entries[m], 'pinned': any(k in entries[m] for k in pin_keys)} for m in wanted}
+
+
+def discover(client: Client, outdir: pathlib.Path) -> dict:
+    """One metadata-only model-list read; counted, bounded, never loads a model."""
+    outdir.mkdir(parents=True, exist_ok=True)
+    ledger = Ledger(outdir / 'ledger.jsonl')
+    if len(ledger.of('metadata_read')) >= MAX_METADATA_READS:
+        raise Refused('metadata read cap reached')
+    ledger.append({'kind': 'metadata_read', 'at': time.time()})
+    listing = client.get_models()
+    identity = {'listing_sha256': digest(listing), 'models': verify_models(listing)}
+    (outdir / 'models.json').write_text(json.dumps(identity, indent=2, sort_keys=True) + '\n')
+    return identity
+
+
+def parse_reply(data: bytes) -> tuple[str | None, dict, str | None]:
+    """(content, usage, error) from an OpenAI-style chat completion body."""
+    try:
+        reply = json.loads(data)
+        content = reply['choices'][0]['message']['content']
+        if not isinstance(content, str):
+            raise TypeError('content is not text')
+    except (ValueError, KeyError, IndexError, TypeError) as exc:
+        return None, {}, f'invalid model response: {exc!r}'
+    usage = reply.get('usage') if isinstance(reply.get('usage'), dict) else {}
+    if reply.get('model') is not None:
+        usage = {'model': reply['model'], **usage}
+    return content, usage, None
+
+
+def attempt(client: Client, ledger: Ledger, call: dict, cap: int) -> None:
+    if ledger.attempts >= cap:
+        raise Refused(f'call cap {cap} reached')
+    req = request_bytes(call['case'], call['arm'])
+    body = dumps({'model': call['model'], 'messages': [{'role': 'user', 'content': req.decode()}],
+                  **SETTINGS}).encode()
+    ledger.append({'kind': 'intent', 'call_id': call['call_id'], 'n': ledger.attempts + 1,
+                   'model': call['model'], 'request_sha256': digest(req), 'body_bytes': len(body),
+                   'body_sha256': digest(body), 'at': time.time()})
+    start = time.monotonic()
+    state, status, data = client.post_chat(body)
+    ms = (time.monotonic() - start) * 1000
+    out = {'kind': 'outcome', 'call_id': call['call_id'], 'wall_ms': ms, 'http_status': status,
+           'response_bytes': len(data), 'response_sha256': digest(data), 'content': None,
+           'usage': {}, 'error': None}
+    if state == 'uncertain':
+        out.update(status='uncertain', error=data.decode())
+    elif state == 'not_sent':
+        out.update(status='error', error='not sent: ' + data.decode())
+    elif status != 200:
+        out.update(status='error', error=f'HTTP {status} (redirects are refused)' if status // 100 == 3
+                   else f'HTTP {status}')
+    else:
+        content, usage, error = parse_reply(data)
+        out.update(status='error' if error else 'ok', content=content, usage=usage, error=error)
+    ledger.append(out)
+    if out['status'] == 'uncertain':
+        raise Refused(f"uncertain outcome for {call['call_id']}: {out['error']}")
+
+
+def gate(reviewed_head: str) -> None:
+    """Live mode only on the exact reviewed, clean head."""
+    head = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
+    dirty = subprocess.check_output(['git', 'status', '--porcelain'], cwd=ROOT, text=True).strip()
+    if head != reviewed_head or dirty:
+        raise Refused(f'HEAD {head} (clean={not dirty}) is not the reviewed head {reviewed_head}')
+
+
+def run(client: Client, outdir: pathlib.Path, calls: list[dict], cap: int = MAX_CALLS) -> int:
+    identity = discover(client, outdir)
+    manifest = {'plan_sha256': digest(dumps(calls).encode()), 'cap': cap, 'settings': SETTINGS,
+                'timeout_s': TIMEOUT_S, 'context': CONTEXT, 'models': identity,
+                'provider': PROVIDER, 'cases': sorted({c['case'] for c in calls})}
+    path = outdir / 'manifest.json'
+    if path.exists() and json.loads(path.read_text())['plan_sha256'] != manifest['plan_sha256']:
+        raise Refused('manifest differs from the existing run; use a new directory')
+    if not path.exists():
+        path.write_text(json.dumps(manifest, indent=2, sort_keys=True) + '\n')
+    ledger = Ledger(outdir / 'ledger.jsonl')
+    ledger.check_resumable()
+    for call in calls:
+        if not ledger.outcome(call['call_id']):
+            attempt(client, ledger, call, cap)
+    return ledger.attempts
+
+
+def export(outdir: pathlib.Path, dest: pathlib.Path) -> int:
+    """Ledger -> replay JSONL for `communications-probe golden replay` (imported_real)."""
+    manifest = json.loads((outdir / 'manifest.json').read_text())
+    ledger = Ledger(outdir / 'ledger.jsonl')
+    calls = {c['call_id']: c for c in plan(manifest['cases'])}
+    lines = []
+    for intent in ledger.of('intent'):
+        call, out = calls[intent['call_id']], ledger.outcome(intent['call_id'])
+        pinned = manifest['models']['models'][call['model']]['pinned']
+        usage = out['usage'] or {}
+        tokens = {k: usage.get(f) for k, f in (('actual_input_tokens', 'prompt_tokens'),
+                                              ('actual_output_tokens', 'completion_tokens'))}
+        has_usage = any(v is not None for v in tokens.values())
+        lines.append(dumps({
+            'version': 1, 'trial_id': call['call_id'], 'case_id': call['case'], 'context': CONTEXT,
+            'arm': call['arm'], 'request_sha256': intent['request_sha256'], 'origin': 'imported_real',
+            'response_json': out['content'] or '',
+            'metrics': {'provider': PROVIDER, 'model': call['model'],
+                        'model_revision': ('pinned' if pinned else 'alias-only') + ':' + call['model'],
+                        'settings': {**SETTINGS, 'timeout_s': TIMEOUT_S},
+                        'usage_evidence': 'provider response usage field (unverified)' if has_usage else None,
+                        **tokens, 'actual_cached_input_tokens': None, 'retry_count': 0,
+                        'trial_error': out['error'], 'model_latency_ms': None,
+                        'end_to_end_latency_ms': out['wall_ms'], 'cost_usd': None, 'cost_evidence': None,
+                        'cpu_time_ns': None, 'peak_rss_bytes': None}}))
+    dest.write_text(''.join(line + '\n' for line in lines))
+    return len(lines)
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument('action', choices=['plan', 'discover', 'run', 'export'])
+    ap.add_argument('directory', type=pathlib.Path, nargs='?')
+    ap.add_argument('--live', action='store_true', help='allow network access')
+    ap.add_argument('--reviewed-head', help='exact reviewed git head required for live runs')
+    ap.add_argument('--endpoint', default=DEFAULT_ENDPOINT)
+    ap.add_argument('--out', type=pathlib.Path, help='export destination')
+    args = ap.parse_args(argv)
+    try:
+        if args.action == 'plan':
+            calls = plan()
+            print(f'{len(calls)} planned calls ({sum(c["role"] == "sender" for c in calls)} sender); no network')
+        elif args.action == 'export':
+            print(f'exported {export(args.directory, args.out)} trials')
+        else:
+            if not args.live or not args.directory:
+                raise Refused('network actions need a directory and --live')
+            if args.action == 'run':
+                if not args.reviewed_head:
+                    raise Refused('--reviewed-head is required for live generation')
+                gate(args.reviewed_head)
+            client = Client(args.endpoint)
+            if args.action == 'discover':
+                print(json.dumps(discover(client, args.directory), indent=2, sort_keys=True))
+            else:
+                print(f'attempts used: {run(client, args.directory, plan())}')
+    except (Refused, OSError, ValueError) as exc:
+        print(f'refused/failed: {exc}', file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
