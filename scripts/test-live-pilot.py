@@ -198,8 +198,8 @@ class LiveTests(unittest.TestCase):
         f = self.fake('ok')
         live.run(f.client(), self.tmp / 'i', self.calls(1))
         f.models = {'data': [{'id': live.MODEL_A, 'digest': 'new'}, {'id': live.MODEL_B}]}
-        with self.assertRaises(live.Refused):
-            live.run(f.client(), self.tmp / 'i', self.calls(2))
+        with self.assertRaisesRegex(live.Refused, 'model identity changed'):
+            live.run(f.client(), self.tmp / 'i', self.calls(1))  # same plan: only identity differs
         self.assertEqual(len(f.posts), 1)
 
     def test_export_keeps_unfinished_intent_and_leaves_end_to_end_null(self):
