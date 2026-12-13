@@ -117,7 +117,7 @@ read-only, after #795 lands. Proposed layout once confirmed: new workspace membe
 `coord-core`, `coord-sim`, `coord-strategies`, `coord-bench`; the existing semantic contract
 crate stays independent of them.
 
-## 7. Proposed first slice (needs Nano's go)
+## 7. First slice (go given; step 1 built in `coord-core/`)
 
 1. `coord-core` + oracle + broken-strategy verifier tests.
 2. `coord-sim` with trace, fault injection, seed reproducibility tests.
@@ -125,7 +125,9 @@ crate stays independent of them.
 4. `crdt-delta`, then `predict`.
 Each is a separate PR; none merges without review. One change in flight per system.
 
-## 8. Decisions needed from Nano
+## 8. Decisions
+
+Nano answered "Go with recommendations" on 2026-12-13 (project thread message `cmsg_01632CBKCXsWe6RyFWvE9dovTjsYfvjQeVQtfiW3is1wnb`), so 1 to 3 below are settled as recommended: track A first, `coord-core` starts now, reorder stays out of slice 1. Item 4 (supply v0.3.0) is still open and is Nano's to do. Not yet logged in remind-me's decision log.
 
 1. **Confirm track A as the first slice**, and track B stays paper-only until spend and an
    endpoint are approved. Recommended: yes.
