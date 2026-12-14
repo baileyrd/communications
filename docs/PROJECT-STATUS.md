@@ -1,5 +1,10 @@
 # Communications implementation checkpoint
 
+2026-12-14: the bounded #795 live pilot ran on BaileyAi (150/150 calls); see
+[live pilot results](LIVE-PILOT-RESULTS.md). #795 stays incomplete: three cases, no
+sender-to-receiver handoff. The 2026-11-07 notes below, including "zero model calls",
+describe the state before this run.
+
 2026-11-07: #790–#794 verified Done by coordinator. Refreshed main is
 `bcac61c82540c2a7f18d584ebad85ffde869f4e4` (merged PR #6), tree
 `79d69d9caf20abe4a71b9568b6f50d8e44c3c2d2`. The historical #794 pending-review
