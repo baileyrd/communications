@@ -83,9 +83,9 @@ def plan(cases=CASES, repetitions=REPETITIONS) -> list[dict]:
 class Client:
     """One-origin HTTP client: no redirects, no proxies, no credentials."""
 
-    def __init__(self, endpoint: str, allowed=None, timeout=TIMEOUT_S):
+    def __init__(self, endpoint: str, allowed=None, timeout=None):
         self.host, self.port = parse_endpoint(endpoint, allowed)
-        self.timeout = timeout
+        self.timeout = timeout or TIMEOUT_S
 
     def _conn(self) -> http.client.HTTPConnection:
         conn = http.client.HTTPConnection(self.host, self.port, timeout=self.timeout)
@@ -131,28 +131,66 @@ def _atomic_write(path: pathlib.Path, text: str) -> None:
     os.replace(tmp, path)
 
 
-class Ledger:
-    """Append-only JSONL: intent is durable before the send, outcome after.
+ZERO = '0' * 64
+STATE_KEYS = ('records', 'tip_sha256', 'attempts', 'uncertain', 'unresolved')
 
-    After every append a high-water mark (record count and hash of the last line) is written
-    next to the ledger and to an out-of-tree mirror, so a truncated or deleted ledger is detected.
+
+def chain_state(lines: list[bytes]) -> dict:
+    """Verify the whole hash chain and return the accounted state of these records."""
+    prev, intents, done, uncertain = ZERO, [], set(), 0
+    for i, line in enumerate(lines, 1):
+        try:
+            rec = json.loads(line)
+        except ValueError:
+            raise Refused(f'ledger record {i} is not valid JSON') from None
+        if not isinstance(rec, dict) or rec.get('prev') != prev:
+            raise Refused(f'ledger chain broken at record {i}')
+        prev = digest(line)
+        if rec.get('kind') == 'intent':
+            intents.append(rec['call_id'])
+        elif rec.get('kind') == 'outcome':
+            done.add(rec['call_id'])
+            uncertain += rec.get('status') == 'uncertain'
+    return {'records': len(lines), 'tip_sha256': prev, 'attempts': len(intents),
+            'uncertain': uncertain, 'unresolved': len(set(intents) - done)}
+
+
+def _append_bytes(path: pathlib.Path, data: bytes) -> None:
+    with path.open('ab') as fh:
+        fh.write(data)
+        fh.flush()
+        os.fsync(fh.fileno())
+
+
+class Ledger:
+    """Append-only JSONL, hash-chained: every record carries the hash of the previous line.
+
+    Persistence order for each append (write-ahead): (1) checkpoint of the *post-append* state, with
+    the line itself as `pending`, to the run directory then the out-of-tree mirror; (2) the ledger
+    line, fsynced; (3) only then may a caller send. A crash between 1 and 2 leaves the checkpoint one
+    record ahead; `verify_budget` rolls the pending line forward, so no counted attempt is lost.
     """
 
     def __init__(self, path: pathlib.Path):
         self.path = path
-        self.records = [json.loads(line) for line in path.read_text().splitlines()] if path.exists() else []
+        self.lines = path.read_bytes().split(b'\n')[:-1] if path.exists() else []
+        self.records = [json.loads(line) for line in self.lines]
 
-    def append(self, record: dict) -> None:
-        line = (dumps(record) + '\n').encode()
-        with self.path.open('ab') as fh:
-            fh.write(line)
-            fh.flush()
-            os.fsync(fh.fileno())
-        self.records.append(record)
-        mark = dumps({'attempts': self.attempts, 'records': len(self.records), 'tip_sha256': digest(line[:-1])})
+    def _write_marks(self, mark: dict) -> None:
         for target in (self.path.parent / 'highwater.json', BUDGET_MIRROR):
             if target:
-                _atomic_write(target, mark + '\n')
+                _atomic_write(target, dumps(mark) + '\n')
+
+    def _write_line(self, data: bytes) -> None:
+        _append_bytes(self.path, data)
+
+    def append(self, record: dict) -> None:
+        record = {**record, 'prev': digest(self.lines[-1]) if self.lines else ZERO}
+        line = dumps(record).encode()
+        self._write_marks({**chain_state(self.lines + [line]), 'pending': line.decode()})
+        self._write_line(line + b'\n')
+        self.lines.append(line)
+        self.records.append(record)
 
     def of(self, kind: str) -> list[dict]:
         return [r for r in self.records if r['kind'] == kind]
@@ -175,22 +213,53 @@ class Ledger:
             raise Refused('a call has intent but no recorded outcome (crash?); not resuming')
 
 
-def verify_budget(outdir: pathlib.Path) -> None:
-    """Refuse a ledger shorter than, or different from, what any high-water mark recorded."""
+def _load_mark(path: pathlib.Path) -> dict:
+    try:
+        mark = json.loads(path.read_text())
+        {k: mark[k] for k in STATE_KEYS}
+        return mark
+    except (ValueError, KeyError, TypeError, OSError):
+        raise Refused(f'checkpoint {path} is unreadable or incomplete; cannot prove the attempt count') from None
+
+
+def verify_budget(outdir: pathlib.Path, need_mirror: bool = True) -> None:
+    """Fail closed unless existing state proves its durable attempt count and uncertainty status.
+
+    Fresh (no state at all) passes. Otherwise the run-directory checkpoint is required (and the
+    out-of-tree mirror unless `need_mirror` is false or none is configured); the whole ledger chain
+    must verify; every checkpoint must match the chain prefix it claims; the ledger may be at most
+    one pending record behind the newest checkpoint (rolled forward) and never ahead of it.
+    """
     path = outdir / 'ledger.jsonl'
     lines = path.read_bytes().split(b'\n')[:-1] if path.exists() else []
-    for mark_path in (outdir / 'highwater.json', BUDGET_MIRROR):
-        if not mark_path or not mark_path.exists():
-            continue
-        mark = json.loads(mark_path.read_text())
-        n = mark['records']
-        if len(lines) < n or (n and digest(lines[n - 1]) != mark['tip_sha256']):
-            raise Refused(f'ledger is shorter than or differs from the high-water mark in {mark_path} '
-                          f'({n} records, {mark["attempts"]} attempts); not resuming')
+    own = outdir / 'highwater.json'
+    marks = {p: _load_mark(p) for p in (own, BUDGET_MIRROR) if p and p.exists()}
+    if not lines and not marks and not any((outdir / n).exists() for n in ('manifest.json', 'models.json')):
+        return
+    if own not in marks:
+        raise Refused('run state exists but its checkpoint (highwater.json) is missing; cannot prove the attempt count')
+    if need_mirror and BUDGET_MIRROR and BUDGET_MIRROR not in marks:
+        raise Refused(f'out-of-tree checkpoint {BUDGET_MIRROR} is missing; if this run moved machines, '
+                      'run `adopt` offline to re-create it from the verified run directory')
+    top = max(marks.values(), key=lambda m: m['records'])
+    top_state = {k: top[k] for k in STATE_KEYS}
+    if len(lines) == top['records'] - 1 and top.get('pending'):
+        extended = lines + [top['pending'].encode()]
+        if chain_state(extended) == top_state:
+            _append_bytes(path, extended[-1] + b'\n')  # interrupted append: finish it
+            lines = extended
+    if len(lines) != top['records']:
+        raise Refused(f'ledger has {len(lines)} records but the newest checkpoint proves {top["records"]}')
+    for mark_path, mark in marks.items():
+        if chain_state(lines[:mark['records']]) != {k: mark[k] for k in STATE_KEYS}:
+            raise Refused(f'ledger does not match the checkpoint in {mark_path}')
+    for mark_path, mark in marks.items():
+        if mark['records'] < top['records']:  # interrupted checkpoint update: bring the laggard forward
+            _atomic_write(mark_path, dumps(top) + '\n')
 
 
 @contextlib.contextmanager
-def owned(outdir: pathlib.Path):
+def owned(outdir: pathlib.Path, need_mirror: bool = True):
     """Exclusive run ownership (portable O_EXCL lock). A stale lock fails closed."""
     outdir.mkdir(parents=True, exist_ok=True)
     try:
@@ -199,11 +268,22 @@ def owned(outdir: pathlib.Path):
         raise Refused('run directory is owned by another process (or a crashed one); '
                       'inspect the ledger, then remove run.lock by hand') from None
     try:
-        verify_budget(outdir)
+        verify_budget(outdir, need_mirror)
         yield
     finally:
         os.close(fd)
         (outdir / 'run.lock').unlink(missing_ok=True)
+
+
+def adopt(outdir: pathlib.Path) -> None:
+    """Offline: re-create the out-of-tree checkpoint from a fully verified run directory."""
+    if not BUDGET_MIRROR:
+        raise Refused('no out-of-tree checkpoint is configured')
+    with owned(outdir, need_mirror=False):
+        own = outdir / 'highwater.json'
+        if not own.exists():
+            raise Refused('nothing to adopt')
+        _atomic_write(BUDGET_MIRROR, own.read_text())
 
 
 def request_bytes(case: str, arm: str) -> bytes:
@@ -375,6 +455,7 @@ def _run(client: Client, outdir: pathlib.Path, calls: list[dict], cap: int, head
 
 def export(outdir: pathlib.Path, dest: pathlib.Path) -> int:
     """Ledger -> replay JSONL for `communications-probe golden replay` (imported_real)."""
+    verify_budget(outdir, need_mirror=False)
     manifest = json.loads((outdir / 'manifest.json').read_text())
     ledger = Ledger(outdir / 'ledger.jsonl')
     calls = {c['call_id']: c for c in plan(manifest['cases'])}
@@ -407,7 +488,7 @@ def export(outdir: pathlib.Path, dest: pathlib.Path) -> int:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument('action', choices=['plan', 'discover', 'run', 'export'])
+    ap.add_argument('action', choices=['plan', 'discover', 'run', 'export', 'adopt'])
     ap.add_argument('directory', type=pathlib.Path, nargs='?',
                     help='export only: the run directory (live actions always use docs/results/live-pilot)')
     ap.add_argument('--live', action='store_true', help='allow network access')
@@ -419,6 +500,9 @@ def main(argv=None) -> int:
         if args.action == 'plan':
             calls = plan()
             print(f'{len(calls)} planned calls ({sum(c["role"] == "sender" for c in calls)} sender); no network')
+        elif args.action == 'adopt':
+            adopt(RUN_DIR)
+            print('out-of-tree checkpoint re-created from the verified run directory')
         elif args.action == 'export':
             print(f'exported {export(args.directory or RUN_DIR, args.out)} trials')
         else:

@@ -234,7 +234,7 @@ class CliTests(unittest.TestCase):
         self.git('commit', '-qm', 'reviewed')
         self.head = self.git('rev-parse', 'HEAD').strip()
         self.fake = Fake('ok')
-        self.saved = {k: getattr(live, k) for k in ('ROOT', 'RUN_DIR', 'ALLOWED', 'MAX_CALLS', 'plan', 'build_probe', 'PROBE')}
+        self.saved = {k: getattr(live, k) for k in ('ROOT', 'RUN_DIR', 'ALLOWED', 'MAX_CALLS', 'plan', 'build_probe', 'PROBE', 'BUDGET_MIRROR')}
         live.ROOT, live.RUN_DIR = self.repo, self.repo / 'docs/results/live-pilot'
         live.ALLOWED = self.fake.allowed
         calls = live.plan(['conflict'], 1)[:6]
@@ -354,6 +354,117 @@ class CliTests(unittest.TestCase):
             self.refused()
         finally:
             live.BUDGET_MIRROR = None
+
+    def seeded(self, calls=2, mirror=True):
+        live.BUDGET_MIRROR = (pathlib.Path(tempfile.mkdtemp()) / 'highwater.json') if mirror else None
+        live.MAX_CALLS = calls
+        live.main(self.argv)
+        live.MAX_CALLS = 6
+
+    def mark(self):
+        return json.loads((live.RUN_DIR / 'highwater.json').read_text())
+
+    def test_missing_run_dir_checkpoint_fails_closed(self):
+        self.seeded()
+        (live.RUN_DIR / 'highwater.json').unlink()
+        self.refused()
+
+    def test_missing_mirror_fails_closed_until_adopt_recreates_it(self):
+        self.seeded(calls=2)
+        live.BUDGET_MIRROR.unlink()  # e.g. the run directory was carried to another machine
+        self.refused()  # never silently optional
+        self.assertEqual(live.main(['adopt']), 0)
+        self.assertTrue(live.BUDGET_MIRROR.exists())
+        self.assertEqual(live.main(self.argv), 0)
+        self.assertEqual(len(self.fake.posts), 6)
+
+    def test_unreadable_or_inconsistent_checkpoint_fails_closed(self):
+        self.seeded()
+        hw = live.RUN_DIR / 'highwater.json'
+        good = hw.read_text()
+        for bad in ['{not json', json.dumps({**self.mark(), 'attempts': 0}),
+                    json.dumps({**self.mark(), 'unresolved': 3}), json.dumps({'records': 1})]:
+            hw.write_text(bad)
+            self.refused()
+        hw.write_text(good)
+        self.assertEqual(live.main(self.argv), 0)
+
+    def test_edit_to_an_earlier_row_breaks_the_chain(self):
+        self.seeded(calls=3)
+        ledger = live.RUN_DIR / 'ledger.jsonl'
+        lines = ledger.read_bytes().split(b'\n')
+        first = json.loads(lines[0])
+        first['at'] = 0  # an early row rewritten; the tail and the last-row hash are untouched
+        lines[0] = json.dumps(first, sort_keys=True, separators=(',', ':')).encode()
+        ledger.write_bytes(b'\n'.join(lines))
+        self.refused()
+
+    def test_uncertainty_is_part_of_the_checkpoint_and_blocks_resume(self):
+        self.fake.mode = 'slow'
+        live.MAX_CALLS = 6
+        saved, live.TIMEOUT_S = live.TIMEOUT_S, 0.3
+        try:
+            live.main(self.argv)
+        finally:
+            live.TIMEOUT_S = saved
+        self.assertEqual((self.mark()['uncertain'], self.mark()['unresolved']), (1, 0))
+        self.fake.mode = 'ok'
+        self.refused()
+
+    def test_crash_after_checkpoint_before_ledger_line_is_rolled_forward_and_refuses_resume(self):
+        self.seeded(calls=1)
+        before = live.Ledger(live.RUN_DIR / 'ledger.jsonl').attempts
+        real = live.Ledger._write_line
+
+        def boom(self, data):
+            if b'"kind":"intent"' not in data:
+                return real(self, data)
+            raise OSError('simulated crash between checkpoint and ledger write')
+        live.Ledger._write_line = boom
+        try:
+            self.refused()  # the intent could not be made durable, so nothing was sent
+        finally:
+            live.Ledger._write_line = real
+        ahead = self.mark()
+        ledger = live.Ledger(live.RUN_DIR / 'ledger.jsonl')
+        self.assertEqual(ahead['records'], len(ledger.lines) + 1)  # checkpoint is one record ahead
+        self.refused()  # recovery finishes the append; the unfinished call then blocks resume
+        recovered = live.Ledger(live.RUN_DIR / 'ledger.jsonl')
+        self.assertEqual(recovered.lines[ahead['records'] - 1].decode(), ahead['pending'])  # rolled forward
+        self.assertEqual(recovered.attempts, before + 1)  # the pending attempt stays counted
+        self.refused()
+
+    def test_crash_before_any_checkpoint_changes_nothing(self):
+        self.seeded(calls=1)
+        snapshot = (live.RUN_DIR / 'ledger.jsonl').read_bytes(), self.mark()
+        real = live._atomic_write
+
+        def boom(path, text):
+            raise OSError('simulated crash before the checkpoint write')
+        live._atomic_write = boom
+        try:
+            self.refused()
+        finally:
+            live._atomic_write = real
+        self.assertEqual(((live.RUN_DIR / 'ledger.jsonl').read_bytes(), self.mark()), snapshot)
+        self.assertEqual(live.main(self.argv), 0)
+
+    def test_crash_between_run_dir_and_mirror_checkpoint_is_repaired(self):
+        self.seeded(calls=1)
+        real = live._atomic_write
+
+        def only_run_dir(path, text):
+            if path == live.BUDGET_MIRROR and '\\"kind\\":\\"intent' in text:
+                raise OSError('simulated crash before the mirror write')
+            real(path, text)
+        live._atomic_write = only_run_dir
+        try:
+            self.refused()
+        finally:
+            live._atomic_write = real
+        self.assertLess(json.loads(live.BUDGET_MIRROR.read_text())['records'], self.mark()['records'])
+        self.refused()  # unfinished call (rolled forward) still blocks resume ...
+        self.assertEqual(json.loads(live.BUDGET_MIRROR.read_text()), self.mark())  # ... and the mirror caught up
 
     def test_probe_is_built_in_a_fresh_directory_and_replaced_binaries_are_not_used(self):
         live.build_probe = self.saved['build_probe']

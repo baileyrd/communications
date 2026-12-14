@@ -19,6 +19,7 @@ vs pinned) are therefore still unverified.
   Digest/revision fields are recorded if exposed; otherwise identity is `alias-only`. The first identity is kept in `models.json`; a resume whose exposed identity differs is refused.
 - `run --live --reviewed-head SHA` — live generation. Requires the exact reviewed,
   clean git head. Resumable; never repeats a call.
+- `adopt` — offline: re-create the out-of-tree checkpoint from a verified run directory.
 - `export DIR --out replay.jsonl`, then `communications-probe golden replay ...` scores it
   as `imported_real` with the existing harness.
 
@@ -40,7 +41,7 @@ manifest without a ledger is refused. The probe binary is git-ignored build outp
 replaced, so the runner builds it from the checked-out reviewed source into a **fresh
 temporary `--target-dir`**, executes only that artifact, re-checks the tree, and pins what matters: the SHA-256 of all 12 requests it renders is
 stored in the manifest and any later session whose probe renders different bytes is refused.
-After every append the ledger writes a high-water mark (record count, tip hash) to `highwater.json` and to an out-of-tree mirror `~/.communications-live-pilot/highwater.json`; a ledger that is shorter than, or differs from, either mark is refused before discovery or generation, so truncating or deleting the ledger (or the whole run directory) on the same machine cannot reset the count. Losing both the run directory and the mirror, or moving to a new machine, can only be covered by carrying the files (committing them adds the git prefix check). Each session appends its head and probe hash to the ledger. `export` should write outside
+**Budget integrity (fail closed).** The ledger is hash-chained: every record carries the hash of the previous line, so an edit to any row breaks the chain. Each append is write-ahead: (1) a checkpoint of the post-append state (record count, tip hash, attempts, uncertain outcomes, unresolved intents, plus the pending line) is written to `highwater.json` and then to the out-of-tree mirror `~/.communications-live-pilot/highwater.json`; (2) the ledger line is fsynced; (3) only then can a call be sent. Before any discovery or generation the runner verifies the whole chain and that every checkpoint matches the prefix it claims. If any state exists, both checkpoints are required (a missing, unreadable or inconsistent one is refused, never treated as optional); the ledger may not be shorter than, differ from, or run ahead of the newest checkpoint. A crash between steps 1 and 2 leaves the ledger exactly one pending line behind: recovery appends that line (the attempt stays counted) and an intent without an outcome then still blocks resume. A crash between the two checkpoint writes leaves the mirror one behind and it is brought forward. Moving to another machine: carry the run directory and run `adopt` (offline) to re-create the mirror from the verified directory. Losing both copies of the checkpoint together with the ledger cannot be detected locally; committing the state files adds the git prefix check. Each session appends its head and probe hash to the ledger. `export` should write outside
 the run directory. Metadata reads are capped at 10 per run directory (one per session).
 
 ## Declared policy
