@@ -13,6 +13,7 @@ spec = importlib.util.spec_from_file_location('live', pathlib.Path(__file__).wit
 live = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(live)
 
+live.BUDGET_MIRROR = None  # tests never write outside their temp dirs unless a test opts in
 MODELS = {'data': [{'id': live.MODEL_A}, {'id': live.MODEL_B}, {'id': 'other'}]}
 
 
@@ -233,7 +234,7 @@ class CliTests(unittest.TestCase):
         self.git('commit', '-qm', 'reviewed')
         self.head = self.git('rev-parse', 'HEAD').strip()
         self.fake = Fake('ok')
-        self.saved = {k: getattr(live, k) for k in ('ROOT', 'RUN_DIR', 'ALLOWED', 'MAX_CALLS', 'plan', 'build_probe')}
+        self.saved = {k: getattr(live, k) for k in ('ROOT', 'RUN_DIR', 'ALLOWED', 'MAX_CALLS', 'plan', 'build_probe', 'PROBE')}
         live.ROOT, live.RUN_DIR = self.repo, self.repo / 'docs/results/live-pilot'
         live.ALLOWED = self.fake.allowed
         calls = live.plan(['conflict'], 1)[:6]
@@ -320,6 +321,52 @@ class CliTests(unittest.TestCase):
             self.refused()
         finally:
             live.request_bytes = real
+
+    def test_uncommitted_ledger_truncation_is_detected(self):
+        live.MAX_CALLS = 2
+        live.main(self.argv)
+        ledger = live.RUN_DIR / 'ledger.jsonl'
+        ledger.write_bytes(b'')  # manifest kept, ledger emptied: previously reset the budget
+        self.refused()
+        live.MAX_CALLS = 6
+        self.refused()
+        self.assertEqual(len(self.fake.posts), 2)
+
+    def test_rewritten_ledger_with_same_length_is_detected(self):
+        live.MAX_CALLS = 2
+        live.main(self.argv)
+        ledger = live.RUN_DIR / 'ledger.jsonl'
+        lines = ledger.read_bytes().split(b'\n')
+        lines[-2] = lines[-2].replace(b'"intent"', b'"intenT"') if b'"intent"' in lines[-2] else lines[-2] + b' '
+        ledger.write_bytes(b'\n'.join(lines))
+        live.MAX_CALLS = 6
+        self.refused()
+
+    def test_out_of_tree_mirror_survives_losing_the_whole_run_directory(self):
+        live.BUDGET_MIRROR = pathlib.Path(tempfile.mkdtemp()) / 'highwater.json'
+        try:
+            live.MAX_CALLS = 2
+            live.main(self.argv)
+            self.assertTrue(live.BUDGET_MIRROR.exists())
+            import shutil
+            shutil.rmtree(live.RUN_DIR)
+            live.MAX_CALLS = 6
+            self.refused()
+        finally:
+            live.BUDGET_MIRROR = None
+
+    def test_probe_is_built_in_a_fresh_directory_and_replaced_binaries_are_not_used(self):
+        live.build_probe = self.saved['build_probe']
+        live.ROOT = self.saved['ROOT']  # the real crate; other tests point ROOT at a throwaway repo
+        old = live.PROBE
+        try:
+            built = live.build_probe()
+            self.assertNotEqual(built, old)
+            self.assertFalse(str(built).startswith(str(live.ROOT / 'target')))
+            self.assertEqual(live.request_bytes('conflict', 'json'), subprocess.run(
+                [str(old), 'golden', 'request', 'conflict', live.CONTEXT, 'json'], capture_output=True).stdout)
+        finally:
+            live.PROBE = old
 
 
 if __name__ == '__main__':

@@ -36,11 +36,11 @@ Missing usage/cost/latency stay null. `end_to_end_latency_ms` is always null (th
 (untracked files included). Only the runner's own `ledger.jsonl`, `manifest.json` and
 `models.json` in the fixed run directory are tolerated, and they are the budget: if any is
 tracked at HEAD, the ledger may only be extended and the others must be unchanged; a
-manifest without a ledger is refused. The probe binary is git-ignored build output, so the
-runner rebuilds it (`cargo build --release --locked`) from the checked-out reviewed source,
-re-checks the tree, and pins what matters: the SHA-256 of all 12 requests it renders is
+manifest without a ledger is refused. The probe binary is git-ignored build output that cargo may treat as fresh even if
+replaced, so the runner builds it from the checked-out reviewed source into a **fresh
+temporary `--target-dir`**, executes only that artifact, re-checks the tree, and pins what matters: the SHA-256 of all 12 requests it renders is
 stored in the manifest and any later session whose probe renders different bytes is refused.
-Each session appends its head and probe hash to the ledger. `export` should write outside
+After every append the ledger writes a high-water mark (record count, tip hash) to `highwater.json` and to an out-of-tree mirror `~/.communications-live-pilot/highwater.json`; a ledger that is shorter than, or differs from, either mark is refused before discovery or generation, so truncating or deleting the ledger (or the whole run directory) on the same machine cannot reset the count. Losing both the run directory and the mirror, or moving to a new machine, can only be covered by carrying the files (committing them adds the git prefix check). Each session appends its head and probe hash to the ledger. `export` should write outside
 the run directory. Metadata reads are capped at 10 per run directory (one per session).
 
 ## Declared policy

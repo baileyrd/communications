@@ -17,11 +17,13 @@ import pathlib
 import random
 import subprocess
 import sys
+import tempfile
 import time
 import urllib.parse
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 PROBE = ROOT / 'target/release/communications-probe'
+BUDGET_MIRROR = pathlib.Path.home() / '.communications-live-pilot' / 'highwater.json'  # out-of-tree copy
 RUN_DIR = ROOT / 'docs/results/live-pilot'  # the one budget identity; the CLI accepts no other
 ALLOWED = ('192.168.10.104', 8080)
 DEFAULT_ENDPOINT = 'http://192.168.10.104:8080'
@@ -119,19 +121,38 @@ class Client:
             conn.close()
 
 
+def _atomic_write(path: pathlib.Path, text: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + '.tmp')
+    with tmp.open('w', encoding='utf-8') as fh:
+        fh.write(text)
+        fh.flush()
+        os.fsync(fh.fileno())
+    os.replace(tmp, path)
+
+
 class Ledger:
-    """Append-only JSONL: intent is durable before the send, outcome after."""
+    """Append-only JSONL: intent is durable before the send, outcome after.
+
+    After every append a high-water mark (record count and hash of the last line) is written
+    next to the ledger and to an out-of-tree mirror, so a truncated or deleted ledger is detected.
+    """
 
     def __init__(self, path: pathlib.Path):
         self.path = path
         self.records = [json.loads(line) for line in path.read_text().splitlines()] if path.exists() else []
 
     def append(self, record: dict) -> None:
-        with self.path.open('a', encoding='utf-8') as fh:
-            fh.write(dumps(record) + '\n')
+        line = (dumps(record) + '\n').encode()
+        with self.path.open('ab') as fh:
+            fh.write(line)
             fh.flush()
             os.fsync(fh.fileno())
         self.records.append(record)
+        mark = dumps({'attempts': self.attempts, 'records': len(self.records), 'tip_sha256': digest(line[:-1])})
+        for target in (self.path.parent / 'highwater.json', BUDGET_MIRROR):
+            if target:
+                _atomic_write(target, mark + '\n')
 
     def of(self, kind: str) -> list[dict]:
         return [r for r in self.records if r['kind'] == kind]
@@ -154,6 +175,20 @@ class Ledger:
             raise Refused('a call has intent but no recorded outcome (crash?); not resuming')
 
 
+def verify_budget(outdir: pathlib.Path) -> None:
+    """Refuse a ledger shorter than, or different from, what any high-water mark recorded."""
+    path = outdir / 'ledger.jsonl'
+    lines = path.read_bytes().split(b'\n')[:-1] if path.exists() else []
+    for mark_path in (outdir / 'highwater.json', BUDGET_MIRROR):
+        if not mark_path or not mark_path.exists():
+            continue
+        mark = json.loads(mark_path.read_text())
+        n = mark['records']
+        if len(lines) < n or (n and digest(lines[n - 1]) != mark['tip_sha256']):
+            raise Refused(f'ledger is shorter than or differs from the high-water mark in {mark_path} '
+                          f'({n} records, {mark["attempts"]} attempts); not resuming')
+
+
 @contextlib.contextmanager
 def owned(outdir: pathlib.Path):
     """Exclusive run ownership (portable O_EXCL lock). A stale lock fails closed."""
@@ -164,6 +199,7 @@ def owned(outdir: pathlib.Path):
         raise Refused('run directory is owned by another process (or a crashed one); '
                       'inspect the ledger, then remove run.lock by hand') from None
     try:
+        verify_budget(outdir)
         yield
     finally:
         os.close(fd)
@@ -248,7 +284,7 @@ def attempt(client: Client, ledger: Ledger, call: dict, cap: int) -> None:
         raise Refused(f"uncertain outcome for {call['call_id']}: {out['error']}")
 
 
-GENERATED = ('ledger.jsonl', 'manifest.json', 'models.json')  # the runner's own state in RUN_DIR
+GENERATED = ('ledger.jsonl', 'manifest.json', 'models.json', 'highwater.json')  # the runner's own state in RUN_DIR
 
 
 def _git(*args: str, root: pathlib.Path) -> subprocess.CompletedProcess:
@@ -273,7 +309,7 @@ def gate(reviewed_head: str, root: pathlib.Path = None, run_dir: pathlib.Path = 
     foreign = [t for t in tokens if t[3:] not in allowed or t[0] in 'RC']
     if foreign:
         raise Refused(f'working tree has unrelated changes: {foreign[:5]}')
-    for name in GENERATED:
+    for name in GENERATED[:3]:  # highwater.json moves with every append; verify_budget checks it
         shown = _git('show', f'HEAD:{rel}/{name}', root=root)
         if shown.returncode:
             continue  # not tracked at the reviewed head
@@ -284,9 +320,17 @@ def gate(reviewed_head: str, root: pathlib.Path = None, run_dir: pathlib.Path = 
             raise Refused(f'{rel}/{name} was removed or rewritten relative to the reviewed head')
 
 
-def build_probe() -> None:
-    """Build the (git-ignored) probe from the checked-out reviewed source only."""
-    subprocess.run(['cargo', 'build', '--release', '--locked'], cwd=ROOT, check=True, capture_output=True)
+def build_probe() -> pathlib.Path:
+    """Build the probe from the checked-out source into a fresh directory and use only that artifact.
+
+    A reused target/ could hand back a replaced executable as 'fresh', so nothing is reused.
+    """
+    global PROBE
+    target = pathlib.Path(tempfile.mkdtemp(prefix='live-pilot-probe-'))
+    subprocess.run(['cargo', 'build', '--release', '--locked', '--target-dir', str(target)],
+                   cwd=ROOT, check=True, capture_output=True)
+    PROBE = target / 'release' / PROBE.name
+    return PROBE
 
 
 def provenance() -> dict:
