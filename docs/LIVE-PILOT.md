@@ -31,6 +31,18 @@ attempts included; intent is fsynced before each send; a timeout or dropped repl
 outcome blocks resume; duplicate call ids refused; a changed plan needs a new directory.
 Missing usage/cost/latency stay null. `end_to_end_latency_ms` is always null (the documented boundary is not measured); HTTP round-trip `wall_ms` stays in the ledger only. A crash-left intent is exported as failed/unknown evidence. Expected answers never leave the machine.
 
+## Start-up gate and provenance
+`run` needs `--reviewed-head SHA` equal to HEAD and a working tree with no other change
+(untracked files included). Only the runner's own `ledger.jsonl`, `manifest.json` and
+`models.json` in the fixed run directory are tolerated, and they are the budget: if any is
+tracked at HEAD, the ledger may only be extended and the others must be unchanged; a
+manifest without a ledger is refused. The probe binary is git-ignored build output, so the
+runner rebuilds it (`cargo build --release --locked`) from the checked-out reviewed source,
+re-checks the tree, and pins what matters: the SHA-256 of all 12 requests it renders is
+stored in the manifest and any later session whose probe renders different bytes is refused.
+Each session appends its head and probe hash to the ledger. `export` should write outside
+the run directory. Metadata reads are capped at 10 per run directory (one per session).
+
 ## Declared policy
 Serial; temperature 0; `max_tokens` 2048; 60 s timeout; no retries; three cases
 (conflict, unknown, ordering) x directions A→B, B→A (A=gpt-oss-120b, B=qwen3.6-35b-a3b)

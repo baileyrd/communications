@@ -220,5 +220,107 @@ class LiveTests(unittest.TestCase):
             live.run(f.client(), self.tmp / 'm', self.calls(2))
 
 
+class CliTests(unittest.TestCase):
+    """discover -> run -> resume through main() against a fake backend in a throwaway git repo."""
+
+    def setUp(self):
+        self.repo = pathlib.Path(tempfile.mkdtemp())
+        self.git('init', '-q')
+        self.git('config', 'user.email', 't@example.invalid')
+        self.git('config', 'user.name', 't')
+        (self.repo / 'src.txt').write_text('reviewed\n')
+        self.git('add', '-A')
+        self.git('commit', '-qm', 'reviewed')
+        self.head = self.git('rev-parse', 'HEAD').strip()
+        self.fake = Fake('ok')
+        self.saved = {k: getattr(live, k) for k in ('ROOT', 'RUN_DIR', 'ALLOWED', 'MAX_CALLS', 'plan', 'build_probe')}
+        live.ROOT, live.RUN_DIR = self.repo, self.repo / 'docs/results/live-pilot'
+        live.ALLOWED = self.fake.allowed
+        calls = live.plan(['conflict'], 1)[:6]
+        live.plan = lambda *a, **k: calls
+        self.builds = []
+        live.build_probe = lambda: self.builds.append(1)
+        self.argv = ['run', '--live', '--reviewed-head', self.head, '--endpoint', self.fake.url]
+
+    def tearDown(self):
+        for k, v in self.saved.items():
+            setattr(live, k, v)
+        self.fake.close()
+
+    def git(self, *args):
+        return subprocess.run(['git', *args], cwd=self.repo, capture_output=True, text=True, check=True).stdout
+
+    def attempts(self):
+        return live.Ledger(live.RUN_DIR / 'ledger.jsonl').attempts
+
+    def test_discover_run_resume_keeps_attempt_count_with_own_state_present(self):
+        self.assertEqual(live.main(['discover', '--live', '--endpoint', self.fake.url]), 0)
+        live.MAX_CALLS = 4
+        self.assertEqual(live.main(self.argv), 1)  # cap stops it mid-plan
+        self.assertEqual((self.attempts(), len(self.fake.posts)), (4, 4))
+        self.assertIn('ledger.jsonl', self.git('status', '--porcelain', '-uall'))  # own state is untracked now
+        live.MAX_CALLS = 6
+        self.assertEqual(live.main(self.argv), 0)  # resume passes the gate and does not repeat calls
+        self.assertEqual((self.attempts(), len(self.fake.posts)), (6, 6))
+        self.assertEqual(live.main(self.argv), 0)  # nothing left to send
+        self.assertEqual(len(self.fake.posts), 6)
+        self.assertEqual(len(live.Ledger(live.RUN_DIR / 'ledger.jsonl').of('session')), 3)
+        self.assertTrue(self.builds)
+
+    def refused(self, argv=None):
+        before = len(self.fake.posts)
+        self.assertEqual(live.main(argv or self.argv), 1)
+        self.assertEqual(len(self.fake.posts), before)
+
+    def test_source_changes_are_rejected_before_any_call_or_build(self):
+        (self.repo / 'src.txt').write_text('edited\n')
+        self.refused()
+        self.git('checkout', '--', 'src.txt')
+        (self.repo / 'stray.txt').write_text('x')
+        self.refused()
+        (self.repo / 'stray.txt').unlink()
+        self.refused(['run', '--live', '--reviewed-head', '0' * 40, '--endpoint', self.fake.url])
+        self.assertEqual(self.builds, [])
+        self.assertEqual(live.main(self.argv), 0)  # the same tree is accepted once clean
+
+    def test_state_files_cannot_reset_or_shrink_the_committed_budget(self):
+        live.MAX_CALLS = 3
+        live.main(self.argv)
+        self.git('add', '-A')
+        self.git('commit', '-qm', 'ledger')
+        head = self.git('rev-parse', 'HEAD').strip()
+        argv = ['run', '--live', '--reviewed-head', head, '--endpoint', self.fake.url]
+        ledger = live.RUN_DIR / 'ledger.jsonl'
+        kept = ledger.read_bytes()
+        ledger.write_bytes(kept[: len(kept) // 2])
+        self.refused(argv)
+        ledger.unlink()
+        self.refused(argv)
+        ledger.write_bytes(kept)
+        (live.RUN_DIR / 'manifest.json').write_text('{}')
+        self.refused(argv)
+        self.git('checkout', '--', 'docs')
+        live.MAX_CALLS = 6
+        self.assertEqual(live.main(argv), 0)
+        self.assertEqual((self.attempts(), len(self.fake.posts)), (6, 6))
+
+    def test_untracked_manifest_without_ledger_is_refused(self):
+        live.MAX_CALLS = 2
+        live.main(self.argv)
+        (live.RUN_DIR / 'ledger.jsonl').unlink()
+        self.refused()
+
+    def test_changed_request_rendering_is_refused_on_resume(self):
+        live.MAX_CALLS = 2
+        live.main(self.argv)
+        real = live.request_bytes
+        live.request_bytes = lambda case, arm: real(case, arm) + b' '
+        try:
+            live.MAX_CALLS = 6
+            self.refused()
+        finally:
+            live.request_bytes = real
+
+
 if __name__ == '__main__':
     unittest.main()

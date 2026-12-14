@@ -31,7 +31,7 @@ ARMS = ['conventional', 'json', 'cbor', 'records']
 CONTEXT = 'model_model'
 REPETITIONS = 5
 MAX_CALLS = 150  # sender + receiver attempts, all phases and resumes, failures included
-MAX_METADATA_READS = 3
+MAX_METADATA_READS = 10  # one per session (discover or run/resume); generation is capped separately
 SETTINGS = {'temperature': 0, 'max_tokens': 2048, 'stream': False}
 TIMEOUT_S = 60
 MAX_RESPONSE_BYTES = 4 << 20
@@ -50,8 +50,9 @@ def dumps(value) -> str:
     return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(',', ':'))
 
 
-def parse_endpoint(url: str, allowed=ALLOWED) -> tuple[str, int]:
+def parse_endpoint(url: str, allowed=None) -> tuple[str, int]:
     """Return (host, port) only for the exact approved http origin."""
+    allowed = allowed or ALLOWED
     parts = urllib.parse.urlsplit(url)
     ok = (parts.scheme == 'http' and not parts.username and not parts.password
           and (parts.hostname, parts.port) == allowed
@@ -80,7 +81,7 @@ def plan(cases=CASES, repetitions=REPETITIONS) -> list[dict]:
 class Client:
     """One-origin HTTP client: no redirects, no proxies, no credentials."""
 
-    def __init__(self, endpoint: str, allowed=ALLOWED, timeout=TIMEOUT_S):
+    def __init__(self, endpoint: str, allowed=None, timeout=TIMEOUT_S):
         self.host, self.port = parse_endpoint(endpoint, allowed)
         self.timeout = timeout
 
@@ -247,24 +248,66 @@ def attempt(client: Client, ledger: Ledger, call: dict, cap: int) -> None:
         raise Refused(f"uncertain outcome for {call['call_id']}: {out['error']}")
 
 
-def gate(reviewed_head: str) -> None:
-    """Live mode only on the exact reviewed, clean head."""
-    head = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
-    dirty = subprocess.check_output(['git', 'status', '--porcelain'], cwd=ROOT, text=True).strip()
-    if head != reviewed_head or dirty:
-        raise Refused(f'HEAD {head} (clean={not dirty}) is not the reviewed head {reviewed_head}')
+GENERATED = ('ledger.jsonl', 'manifest.json', 'models.json')  # the runner's own state in RUN_DIR
 
 
-def run(client: Client, outdir: pathlib.Path, calls: list[dict], cap: int = MAX_CALLS) -> int:
+def _git(*args: str, root: pathlib.Path) -> subprocess.CompletedProcess:
+    return subprocess.run(['git', *args], cwd=root, capture_output=True)
+
+
+def gate(reviewed_head: str, root: pathlib.Path = None, run_dir: pathlib.Path = None) -> None:
+    """Live mode only on the exact reviewed head with no unrelated working-tree change.
+
+    The runner's own state files in the fixed run directory are tolerated, but they are the
+    budget, so they are checked against HEAD: a committed ledger may only be extended, and
+    the other committed state files must be unchanged.
+    """
+    root, run_dir = root or ROOT, run_dir or RUN_DIR
+    head = _git('rev-parse', 'HEAD', root=root).stdout.decode().strip()
+    if head != reviewed_head:
+        raise Refused(f'HEAD {head} is not the reviewed head {reviewed_head}')
+    rel = run_dir.relative_to(root).as_posix()
+    allowed = {f'{rel}/{name}' for name in GENERATED}
+    status = _git('status', '--porcelain=v1', '-z', '--untracked-files=all', root=root).stdout.decode()
+    tokens = [t for t in status.split('\0') if t]
+    foreign = [t for t in tokens if t[3:] not in allowed or t[0] in 'RC']
+    if foreign:
+        raise Refused(f'working tree has unrelated changes: {foreign[:5]}')
+    for name in GENERATED:
+        shown = _git('show', f'HEAD:{rel}/{name}', root=root)
+        if shown.returncode:
+            continue  # not tracked at the reviewed head
+        now = run_dir / name
+        data = now.read_bytes() if now.exists() else None
+        ok = data is not None and (data.startswith(shown.stdout) if name == 'ledger.jsonl' else data == shown.stdout)
+        if not ok:
+            raise Refused(f'{rel}/{name} was removed or rewritten relative to the reviewed head')
+
+
+def build_probe() -> None:
+    """Build the (git-ignored) probe from the checked-out reviewed source only."""
+    subprocess.run(['cargo', 'build', '--release', '--locked'], cwd=ROOT, check=True, capture_output=True)
+
+
+def provenance() -> dict:
+    """Request bytes are produced by the probe, so pin them: they must match across sessions."""
+    requests = {f'{case}/{arm}': digest(request_bytes(case, arm)) for case in CASES for arm in ARMS}
+    return {'probe_sha256': digest(PROBE.read_bytes()), 'requests_sha256': requests}
+
+
+def run(client: Client, outdir: pathlib.Path, calls: list[dict], cap: int = MAX_CALLS, head: str = None) -> int:
     with owned(outdir):
-        return _run(client, outdir, calls, cap)
+        return _run(client, outdir, calls, cap, head)
 
 
-def _run(client: Client, outdir: pathlib.Path, calls: list[dict], cap: int) -> int:
+def _run(client: Client, outdir: pathlib.Path, calls: list[dict], cap: int, head: str = None) -> int:
+    if (outdir / 'manifest.json').exists() and not (outdir / 'ledger.jsonl').exists():
+        raise Refused('manifest exists but the ledger is missing; the budget cannot be verified')
     identity = _discover(client, outdir)
     manifest = {'plan_sha256': digest(dumps(calls).encode()), 'cap': cap, 'settings': SETTINGS,
                 'timeout_s': TIMEOUT_S, 'context': CONTEXT, 'models': identity,
-                'provider': PROVIDER, 'cases': sorted({c['case'] for c in calls})}
+                'provider': PROVIDER, 'cases': sorted({c['case'] for c in calls}),
+                'provenance': provenance()}
     path = outdir / 'manifest.json'
     if path.exists():
         old = json.loads(path.read_text())
@@ -272,10 +315,14 @@ def _run(client: Client, outdir: pathlib.Path, calls: list[dict], cap: int) -> i
             raise Refused('plan differs from the existing run')
         if old['models']['models'] != identity['models']:
             raise Refused('exposed model identity changed since the run began; not resuming')
+        if old['provenance']['requests_sha256'] != manifest['provenance']['requests_sha256']:
+            raise Refused('the probe now renders different requests than at the start of the run')
     if not path.exists():
         path.write_text(json.dumps(manifest, indent=2, sort_keys=True) + '\n')
     ledger = Ledger(outdir / 'ledger.jsonl')
     ledger.check_resumable()
+    ledger.append({'kind': 'session', 'head': head, 'probe_sha256': manifest['provenance']['probe_sha256'],
+                   'at': time.time()})
     for call in calls:
         if not ledger.outcome(call['call_id']):
             attempt(client, ledger, call, cap)
@@ -337,11 +384,13 @@ def main(argv=None) -> int:
                 if not args.reviewed_head:
                     raise Refused('--reviewed-head is required for live generation')
                 gate(args.reviewed_head)
+                build_probe()
+                gate(args.reviewed_head)  # the build must not have changed the checked-out tree
             client = Client(args.endpoint)
             if args.action == 'discover':
                 print(json.dumps(discover(client, RUN_DIR), indent=2, sort_keys=True))
             else:
-                print(f'attempts used: {run(client, RUN_DIR, plan())}')
+                print(f'attempts used: {run(client, RUN_DIR, plan(), MAX_CALLS, args.reviewed_head)}')
     except (Refused, OSError, ValueError) as exc:
         print(f'refused/failed: {exc}', file=sys.stderr)
         return 1
