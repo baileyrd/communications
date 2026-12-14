@@ -1,0 +1,236 @@
+{
+  "version": "0.1-draft",
+  "entities": {
+    "amara": {
+      "kind": "agent"
+    },
+    "amaru": {
+      "kind": "agent"
+    },
+    "pump-1": {
+      "kind": "pump"
+    },
+    "pump-7": {
+      "kind": "pump"
+    },
+    "pump-l": {
+      "kind": "pump"
+    }
+  },
+  "relations": {
+    "pressure": {
+      "subject_kind": "pump",
+      "object_kind": "integer"
+    },
+    "running": {
+      "subject_kind": "pump",
+      "object_kind": "boolean"
+    }
+  },
+  "evidence": {
+    "e1": {
+      "sha256": "078bf9b7498baf3ab2fd9f3d8dc51b220bc986fda7384a29838db42982227dcc",
+      "locator": "fixture:golden/dock-pumps.txt"
+    }
+  },
+  "assertions": [
+    {
+      "id": "k01",
+      "subject": "pump-7",
+      "predicate": "running",
+      "object": {
+        "type": "boolean",
+        "value": true
+      },
+      "uncertainty": {
+        "kind": "unknown"
+      },
+      "provenance": {
+        "asserted_by": "amara",
+        "method": "observed",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 14900,
+        "record_ms": 33100,
+        "interpretation_ms": 33120
+      }
+    },
+    {
+      "id": "k02",
+      "subject": "pump-7",
+      "predicate": "running",
+      "object": {
+        "type": "boolean",
+        "value": false
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 0
+      },
+      "provenance": {
+        "asserted_by": "amaru",
+        "method": "observed",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 12600,
+        "record_ms": 33900,
+        "interpretation_ms": 33910
+      }
+    },
+    {
+      "id": "k03",
+      "subject": "pump-l",
+      "predicate": "running",
+      "object": {
+        "type": "boolean",
+        "value": true
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 450
+      },
+      "provenance": {
+        "asserted_by": "amara",
+        "method": "reported",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 1900,
+        "record_ms": 31800,
+        "interpretation_ms": 31830
+      }
+    },
+    {
+      "id": "k04",
+      "subject": "pump-l",
+      "predicate": "running",
+      "object": {
+        "type": "boolean",
+        "value": false
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 450
+      },
+      "provenance": {
+        "asserted_by": "amara",
+        "method": "inferred",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 3900,
+        "record_ms": 31850,
+        "interpretation_ms": 31880
+      }
+    },
+    {
+      "id": "k05",
+      "subject": "pump-1",
+      "predicate": "pressure",
+      "object": {
+        "type": "integer",
+        "value": 0
+      },
+      "uncertainty": {
+        "kind": "unknown"
+      },
+      "provenance": {
+        "asserted_by": "amaru",
+        "method": "reported",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 16200,
+        "record_ms": 31200,
+        "interpretation_ms": 31230
+      }
+    },
+    {
+      "id": "k06",
+      "subject": "pump-1",
+      "predicate": "running",
+      "object": {
+        "type": "boolean",
+        "value": true
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 0
+      },
+      "provenance": {
+        "asserted_by": "amara",
+        "method": "inferred",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 9100,
+        "record_ms": 24900,
+        "interpretation_ms": 24920
+      }
+    },
+    {
+      "id": "k07",
+      "subject": "pump-l",
+      "predicate": "pressure",
+      "object": {
+        "type": "integer",
+        "value": 0
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 700
+      },
+      "provenance": {
+        "asserted_by": "amaru",
+        "method": "inferred",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 15700,
+        "record_ms": 38100,
+        "interpretation_ms": 38110
+      }
+    },
+    {
+      "id": "k08",
+      "subject": "pump-7",
+      "predicate": "pressure",
+      "object": {
+        "type": "integer",
+        "value": 0
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 900
+      },
+      "provenance": {
+        "asserted_by": "amaru",
+        "method": "inferred",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 5400,
+        "record_ms": 30000,
+        "interpretation_ms": 30010
+      }
+    }
+  ]
+}

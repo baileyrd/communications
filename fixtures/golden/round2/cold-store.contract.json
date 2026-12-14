@@ -1,0 +1,315 @@
+{
+  "version": "0.1-draft",
+  "entities": {
+    "fz-03": {
+      "kind": "freezer"
+    },
+    "fz-30": {
+      "kind": "freezer"
+    },
+    "fz-33": {
+      "kind": "freezer"
+    },
+    "pela": {
+      "kind": "agent"
+    },
+    "pell": {
+      "kind": "agent"
+    },
+    "sensor-x": {
+      "kind": "agent"
+    }
+  },
+  "relations": {
+    "celsius": {
+      "subject_kind": "freezer",
+      "object_kind": "integer"
+    },
+    "sealed": {
+      "subject_kind": "freezer",
+      "object_kind": "boolean"
+    }
+  },
+  "evidence": {
+    "e1": {
+      "sha256": "c57265ef7c971738b7e5d80317a8dbefbb3d53fdd7ab3aff5db57f8cb6e17b81",
+      "locator": "fixture:golden/cold-store.txt"
+    }
+  },
+  "assertions": [
+    {
+      "id": "k01",
+      "subject": "fz-30",
+      "predicate": "sealed",
+      "object": {
+        "type": "boolean",
+        "value": true
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 0
+      },
+      "provenance": {
+        "asserted_by": "pell",
+        "method": "observed",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 13100,
+        "record_ms": 29000,
+        "interpretation_ms": 29020
+      }
+    },
+    {
+      "id": "k02",
+      "subject": "fz-30",
+      "predicate": "sealed",
+      "object": {
+        "type": "boolean",
+        "value": false
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 1000
+      },
+      "provenance": {
+        "asserted_by": "sensor-x",
+        "method": "observed",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 8000,
+        "record_ms": 26700,
+        "interpretation_ms": 26710
+      }
+    },
+    {
+      "id": "k03",
+      "subject": "fz-03",
+      "predicate": "celsius",
+      "object": {
+        "type": "integer",
+        "value": 18
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 750
+      },
+      "provenance": {
+        "asserted_by": "sensor-x",
+        "method": "inferred",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 11500,
+        "record_ms": 24800,
+        "interpretation_ms": 24810
+      }
+    },
+    {
+      "id": "k04",
+      "subject": "fz-03",
+      "predicate": "celsius",
+      "object": {
+        "type": "integer",
+        "value": -8
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 900
+      },
+      "provenance": {
+        "asserted_by": "sensor-x",
+        "method": "observed",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 10200,
+        "record_ms": 24850,
+        "interpretation_ms": 24860
+      }
+    },
+    {
+      "id": "k05",
+      "subject": "fz-03",
+      "predicate": "celsius",
+      "object": {
+        "type": "integer",
+        "value": -8
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 1000
+      },
+      "provenance": {
+        "asserted_by": "pell",
+        "method": "reported",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": null,
+        "record_ms": 22900,
+        "interpretation_ms": 22910
+      }
+    },
+    {
+      "id": "k06",
+      "subject": "fz-03",
+      "predicate": "celsius",
+      "object": {
+        "type": "integer",
+        "value": -18
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 750
+      },
+      "provenance": {
+        "asserted_by": "pell",
+        "method": "observed",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 4300,
+        "record_ms": 38200,
+        "interpretation_ms": 38210
+      }
+    },
+    {
+      "id": "k07",
+      "subject": "fz-33",
+      "predicate": "sealed",
+      "object": {
+        "type": "boolean",
+        "value": false
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 750
+      },
+      "provenance": {
+        "asserted_by": "sensor-x",
+        "method": "observed",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 18800,
+        "record_ms": 27300,
+        "interpretation_ms": 27320
+      }
+    },
+    {
+      "id": "k08",
+      "subject": "fz-30",
+      "predicate": "celsius",
+      "object": {
+        "type": "integer",
+        "value": -8
+      },
+      "uncertainty": {
+        "kind": "unknown"
+      },
+      "provenance": {
+        "asserted_by": "sensor-x",
+        "method": "observed",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 1100,
+        "record_ms": 29200,
+        "interpretation_ms": 29230
+      }
+    },
+    {
+      "id": "k09",
+      "subject": "fz-03",
+      "predicate": "sealed",
+      "object": {
+        "type": "boolean",
+        "value": true
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 0
+      },
+      "provenance": {
+        "asserted_by": "pela",
+        "method": "observed",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 13500,
+        "record_ms": 38800,
+        "interpretation_ms": 38830
+      }
+    },
+    {
+      "id": "k10",
+      "subject": "fz-03",
+      "predicate": "sealed",
+      "object": {
+        "type": "boolean",
+        "value": false
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 700
+      },
+      "provenance": {
+        "asserted_by": "sensor-x",
+        "method": "observed",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 17800,
+        "record_ms": 22600,
+        "interpretation_ms": 22630
+      }
+    },
+    {
+      "id": "k11",
+      "subject": "fz-33",
+      "predicate": "sealed",
+      "object": {
+        "type": "boolean",
+        "value": true
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 750
+      },
+      "provenance": {
+        "asserted_by": "pela",
+        "method": "inferred",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 17000,
+        "record_ms": 39000,
+        "interpretation_ms": 39020
+      }
+    }
+  ]
+}

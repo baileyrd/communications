@@ -1,0 +1,368 @@
+{
+  "version": "0.1-draft",
+  "entities": {
+    "camera": {
+      "kind": "agent"
+    },
+    "rudi": {
+      "kind": "agent"
+    },
+    "ruth": {
+      "kind": "agent"
+    },
+    "tray-6": {
+      "kind": "tray"
+    },
+    "tray-66": {
+      "kind": "tray"
+    },
+    "tray-69": {
+      "kind": "tray"
+    },
+    "tray-9": {
+      "kind": "tray"
+    }
+  },
+  "relations": {
+    "count": {
+      "subject_kind": "tray",
+      "object_kind": "integer"
+    },
+    "shelf": {
+      "subject_kind": "tray",
+      "object_kind": "text"
+    }
+  },
+  "evidence": {
+    "e1": {
+      "sha256": "ddc189017414c8df06f996942140e885d9b8395badb1049fcf924dc1cff34ef0",
+      "locator": "fixture:golden/seed-bank.txt"
+    }
+  },
+  "assertions": [
+    {
+      "id": "k01",
+      "subject": "tray-6",
+      "predicate": "count",
+      "object": {
+        "type": "integer",
+        "value": 6
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 750
+      },
+      "provenance": {
+        "asserted_by": "rudi",
+        "method": "observed",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 12200,
+        "record_ms": 22500,
+        "interpretation_ms": 22530
+      }
+    },
+    {
+      "id": "k02",
+      "subject": "tray-6",
+      "predicate": "count",
+      "object": {
+        "type": "integer",
+        "value": 9
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 100
+      },
+      "provenance": {
+        "asserted_by": "camera",
+        "method": "observed",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 14000,
+        "record_ms": 26900,
+        "interpretation_ms": 26930
+      }
+    },
+    {
+      "id": "k03",
+      "subject": "tray-69",
+      "predicate": "count",
+      "object": {
+        "type": "integer",
+        "value": 0
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 750
+      },
+      "provenance": {
+        "asserted_by": "ruth",
+        "method": "inferred",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 3300,
+        "record_ms": 22200,
+        "interpretation_ms": 22210
+      }
+    },
+    {
+      "id": "k04",
+      "subject": "tray-69",
+      "predicate": "count",
+      "object": {
+        "type": "integer",
+        "value": 9
+      },
+      "uncertainty": {
+        "kind": "unknown"
+      },
+      "provenance": {
+        "asserted_by": "ruth",
+        "method": "inferred",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 1200,
+        "record_ms": 22250,
+        "interpretation_ms": 22270
+      }
+    },
+    {
+      "id": "k05",
+      "subject": "tray-9",
+      "predicate": "count",
+      "object": {
+        "type": "integer",
+        "value": 9
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 0
+      },
+      "provenance": {
+        "asserted_by": "rudi",
+        "method": "inferred",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 11800,
+        "record_ms": 30400,
+        "interpretation_ms": 30410
+      }
+    },
+    {
+      "id": "k06",
+      "subject": "tray-66",
+      "predicate": "count",
+      "object": {
+        "type": "integer",
+        "value": 96
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 750
+      },
+      "provenance": {
+        "asserted_by": "camera",
+        "method": "inferred",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": null,
+        "record_ms": 36000,
+        "interpretation_ms": 36030
+      }
+    },
+    {
+      "id": "k07",
+      "subject": "tray-9",
+      "predicate": "count",
+      "object": {
+        "type": "integer",
+        "value": 6
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 750
+      },
+      "provenance": {
+        "asserted_by": "rudi",
+        "method": "reported",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": null,
+        "record_ms": 20200,
+        "interpretation_ms": 20220
+      }
+    },
+    {
+      "id": "k08",
+      "subject": "tray-9",
+      "predicate": "count",
+      "object": {
+        "type": "integer",
+        "value": 9
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 100
+      },
+      "provenance": {
+        "asserted_by": "camera",
+        "method": "observed",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 5100,
+        "record_ms": 23000,
+        "interpretation_ms": 23010
+      }
+    },
+    {
+      "id": "k09",
+      "subject": "tray-6",
+      "predicate": "shelf",
+      "object": {
+        "type": "text",
+        "value": "north bay"
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 900
+      },
+      "provenance": {
+        "asserted_by": "ruth",
+        "method": "observed",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 15200,
+        "record_ms": 31200,
+        "interpretation_ms": 31220
+      }
+    },
+    {
+      "id": "k10",
+      "subject": "tray-66",
+      "predicate": "count",
+      "object": {
+        "type": "integer",
+        "value": 6
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 450
+      },
+      "provenance": {
+        "asserted_by": "ruth",
+        "method": "reported",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 17900,
+        "record_ms": 37100,
+        "interpretation_ms": 37110
+      }
+    },
+    {
+      "id": "k11",
+      "subject": "tray-66",
+      "predicate": "count",
+      "object": {
+        "type": "integer",
+        "value": 96
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 900
+      },
+      "provenance": {
+        "asserted_by": "rudi",
+        "method": "observed",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 11400,
+        "record_ms": 29600,
+        "interpretation_ms": 29620
+      }
+    },
+    {
+      "id": "k12",
+      "subject": "tray-69",
+      "predicate": "count",
+      "object": {
+        "type": "integer",
+        "value": 96
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 450
+      },
+      "provenance": {
+        "asserted_by": "ruth",
+        "method": "observed",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 14600,
+        "record_ms": 34400,
+        "interpretation_ms": 34410
+      }
+    },
+    {
+      "id": "k13",
+      "subject": "tray-6",
+      "predicate": "shelf",
+      "object": {
+        "type": "text",
+        "value": "north bay 2"
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 700
+      },
+      "provenance": {
+        "asserted_by": "camera",
+        "method": "reported",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 5800,
+        "record_ms": 26700,
+        "interpretation_ms": 26710
+      }
+    }
+  ]
+}

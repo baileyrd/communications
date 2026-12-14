@@ -1,3 +1,6 @@
 /target/
 __pycache__/
 coord-core/target/
+round2/target/
+# round 1 run state: private (holds local file paths), kept only on the machine that ran it
+docs/results/live-pilot/

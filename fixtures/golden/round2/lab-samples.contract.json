@@ -1,0 +1,473 @@
+{
+  "version": "0.1-draft",
+  "entities": {
+    "assay": {
+      "kind": "agent"
+    },
+    "s-007": {
+      "kind": "sample"
+    },
+    "s-070": {
+      "kind": "sample"
+    },
+    "s-077": {
+      "kind": "sample"
+    },
+    "s-700": {
+      "kind": "sample"
+    },
+    "s-707": {
+      "kind": "sample"
+    },
+    "wan": {
+      "kind": "agent"
+    },
+    "wen": {
+      "kind": "agent"
+    }
+  },
+  "relations": {
+    "batch": {
+      "subject_kind": "sample",
+      "object_kind": "text"
+    },
+    "positive": {
+      "subject_kind": "sample",
+      "object_kind": "boolean"
+    },
+    "titre": {
+      "subject_kind": "sample",
+      "object_kind": "integer"
+    }
+  },
+  "evidence": {
+    "e1": {
+      "sha256": "737b0a5e4eb08bf95104a90f9cef84ce68023973ec0cd6830bd369deb6fdbb77",
+      "locator": "fixture:golden/lab-samples.txt"
+    }
+  },
+  "assertions": [
+    {
+      "id": "k01",
+      "subject": "s-070",
+      "predicate": "titre",
+      "object": {
+        "type": "integer",
+        "value": 20
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 100
+      },
+      "provenance": {
+        "asserted_by": "assay",
+        "method": "observed",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 1700,
+        "record_ms": 23100,
+        "interpretation_ms": 23110
+      }
+    },
+    {
+      "id": "k02",
+      "subject": "s-070",
+      "predicate": "titre",
+      "object": {
+        "type": "integer",
+        "value": 22
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 100
+      },
+      "provenance": {
+        "asserted_by": "wan",
+        "method": "reported",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 10500,
+        "record_ms": 21900,
+        "interpretation_ms": 21920
+      }
+    },
+    {
+      "id": "k03",
+      "subject": "s-700",
+      "predicate": "batch",
+      "object": {
+        "type": "text",
+        "value": "lot 55"
+      },
+      "uncertainty": {
+        "kind": "unknown"
+      },
+      "provenance": {
+        "asserted_by": "assay",
+        "method": "reported",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 9100,
+        "record_ms": 36700,
+        "interpretation_ms": 36720
+      }
+    },
+    {
+      "id": "k04",
+      "subject": "s-700",
+      "predicate": "batch",
+      "object": {
+        "type": "text",
+        "value": "lot 50"
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 100
+      },
+      "provenance": {
+        "asserted_by": "assay",
+        "method": "reported",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 4200,
+        "record_ms": 36750,
+        "interpretation_ms": 36780
+      }
+    },
+    {
+      "id": "k05",
+      "subject": "s-700",
+      "predicate": "titre",
+      "object": {
+        "type": "integer",
+        "value": 22
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 750
+      },
+      "provenance": {
+        "asserted_by": "wen",
+        "method": "observed",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 9900,
+        "record_ms": 32600,
+        "interpretation_ms": 32620
+      }
+    },
+    {
+      "id": "k06",
+      "subject": "s-077",
+      "predicate": "positive",
+      "object": {
+        "type": "boolean",
+        "value": false
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 100
+      },
+      "provenance": {
+        "asserted_by": "assay",
+        "method": "observed",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 4000,
+        "record_ms": 33600,
+        "interpretation_ms": 33610
+      }
+    },
+    {
+      "id": "k07",
+      "subject": "s-070",
+      "predicate": "batch",
+      "object": {
+        "type": "text",
+        "value": "lot 55"
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 100
+      },
+      "provenance": {
+        "asserted_by": "wen",
+        "method": "observed",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 10100,
+        "record_ms": 31600,
+        "interpretation_ms": 31630
+      }
+    },
+    {
+      "id": "k08",
+      "subject": "s-707",
+      "predicate": "batch",
+      "object": {
+        "type": "text",
+        "value": "lot 5"
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 700
+      },
+      "provenance": {
+        "asserted_by": "wan",
+        "method": "reported",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 14900,
+        "record_ms": 21700,
+        "interpretation_ms": 21710
+      }
+    },
+    {
+      "id": "k09",
+      "subject": "s-700",
+      "predicate": "positive",
+      "object": {
+        "type": "boolean",
+        "value": true
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 100
+      },
+      "provenance": {
+        "asserted_by": "assay",
+        "method": "inferred",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": null,
+        "record_ms": 22900,
+        "interpretation_ms": 22930
+      }
+    },
+    {
+      "id": "k10",
+      "subject": "s-700",
+      "predicate": "batch",
+      "object": {
+        "type": "text",
+        "value": "lot 55"
+      },
+      "uncertainty": {
+        "kind": "unknown"
+      },
+      "provenance": {
+        "asserted_by": "wan",
+        "method": "observed",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 12300,
+        "record_ms": 35500,
+        "interpretation_ms": 35510
+      }
+    },
+    {
+      "id": "k11",
+      "subject": "s-007",
+      "predicate": "positive",
+      "object": {
+        "type": "boolean",
+        "value": false
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 450
+      },
+      "provenance": {
+        "asserted_by": "wen",
+        "method": "observed",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": null,
+        "record_ms": 30300,
+        "interpretation_ms": 30310
+      }
+    },
+    {
+      "id": "k12",
+      "subject": "s-007",
+      "predicate": "titre",
+      "object": {
+        "type": "integer",
+        "value": 2
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 750
+      },
+      "provenance": {
+        "asserted_by": "wan",
+        "method": "observed",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": null,
+        "record_ms": 24600,
+        "interpretation_ms": 24610
+      }
+    },
+    {
+      "id": "k13",
+      "subject": "s-070",
+      "predicate": "positive",
+      "object": {
+        "type": "boolean",
+        "value": true
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 100
+      },
+      "provenance": {
+        "asserted_by": "wen",
+        "method": "inferred",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": null,
+        "record_ms": 34500,
+        "interpretation_ms": 34520
+      }
+    },
+    {
+      "id": "k14",
+      "subject": "s-700",
+      "predicate": "positive",
+      "object": {
+        "type": "boolean",
+        "value": true
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 0
+      },
+      "provenance": {
+        "asserted_by": "wen",
+        "method": "inferred",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 12500,
+        "record_ms": 38800,
+        "interpretation_ms": 38830
+      }
+    },
+    {
+      "id": "k15",
+      "subject": "s-070",
+      "predicate": "positive",
+      "object": {
+        "type": "boolean",
+        "value": true
+      },
+      "uncertainty": {
+        "kind": "unknown"
+      },
+      "provenance": {
+        "asserted_by": "wen",
+        "method": "inferred",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": null,
+        "record_ms": 31000,
+        "interpretation_ms": 31020
+      }
+    },
+    {
+      "id": "k16",
+      "subject": "s-007",
+      "predicate": "batch",
+      "object": {
+        "type": "text",
+        "value": "lot 5"
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 1000
+      },
+      "provenance": {
+        "asserted_by": "assay",
+        "method": "reported",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": null,
+        "record_ms": 20100,
+        "interpretation_ms": 20110
+      }
+    },
+    {
+      "id": "k17",
+      "subject": "s-700",
+      "predicate": "titre",
+      "object": {
+        "type": "integer",
+        "value": 20
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 1000
+      },
+      "provenance": {
+        "asserted_by": "wen",
+        "method": "inferred",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 13100,
+        "record_ms": 26000,
+        "interpretation_ms": 26010
+      }
+    }
+  ]
+}

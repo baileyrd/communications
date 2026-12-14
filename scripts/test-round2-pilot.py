@@ -1,0 +1,161 @@
+"""Fake-server tests for the round 2 runner. Never touches a real endpoint.
+
+Needs `cargo build --release --locked --manifest-path round2/Cargo.toml`, which CI runs first.
+"""
+import importlib.util
+import json
+import pathlib
+import subprocess
+import sys
+import tempfile
+import threading
+import unittest
+from http.server import BaseHTTPRequestHandler, HTTPServer
+
+here = pathlib.Path(__file__).parent
+spec = importlib.util.spec_from_file_location('r2', here / 'round2-pilot.py')
+r2 = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(r2)
+live = r2.live
+live.BUDGET_MIRROR = None  # tests never write outside their temp dirs
+SUITE = {c['id']: c for c in json.loads((live.ROOT / 'fixtures/golden/round2-suite.json').read_text())['cases']}
+
+
+def perfect(case):
+    c = SUITE[case]
+    assertions = [dict(id=f['id'], subject=f['subject'], predicate=f['relation'], object=f['value'],
+                       times=dict(event_ms=f['event_ms'], record_ms=f['recorded_ms'],
+                                  interpretation_ms=f['interpreted_ms']),
+                       provenance=dict(asserted_by=f['by'], method=f['method'], evidence=f['evidence']),
+                       uncertainty={'kind': 'unknown'} if f['confidence_permille'] is None
+                       else {'kind': 'confidence', 'permille': f['confidence_permille']}) for f in c['facts']]
+    answers = lambda task: {q['id']: q['expected'] for q in c['questions'] if q['task'] == task}
+    return json.dumps(dict(reconstruction=assertions, comprehension=answers('comprehension'),
+                           application=answers('application')))
+
+
+class Fake:
+    """Senders echo a marker; receivers answer perfectly or with nothing right."""
+
+    def __init__(self, right=True, sender_status=200):
+        self.right, self.sender_status, self.posts = right, sender_status, []
+        fake = self
+        questions = {json.dumps([q['prompt'] for q in c['questions']]): case for case, c in SUITE.items()}
+
+        class H(BaseHTTPRequestHandler):
+            def log_message(self, *a):
+                pass
+
+            def do_GET(self):
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(json.dumps({'data': [{'id': r2.A}, {'id': r2.B}]}).encode())
+
+            def do_POST(self):
+                body = json.loads(self.rfile.read(int(self.headers['Content-Length'])))
+                fake.posts.append(body)
+                text, status = body['messages'][0]['content'], 200
+                if text.startswith('You are passing facts'):
+                    reply, status = f'message {len(fake.posts)}', fake.sender_status
+                else:
+                    asked = json.loads(text.split('Questions: ', 1)[1].split('\n', 1)[0])
+                    case = questions[json.dumps([q['prompt'] for q in asked])]
+                    reply = perfect(case) if fake.right else '{}'
+                self.send_response(status)
+                self.end_headers()
+                self.wfile.write(json.dumps({
+                    'model': '/home/someone/models/x.gguf',
+                    'choices': [{'message': {'content': reply}, 'finish_reason': 'stop'}],
+                    'usage': {'prompt_tokens': 7, 'completion_tokens': 2}}).encode())
+
+        self.server = HTTPServer(('127.0.0.1', 0), H)
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+        port = self.server.server_address[1]
+        self.client = live.Client(f'http://127.0.0.1:{port}', ('127.0.0.1', port), 5)
+
+
+class Round2Tests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = pathlib.Path(tempfile.mkdtemp()) / 'run'
+        self.fakes = []
+
+    def tearDown(self):
+        for f in self.fakes:
+            f.server.shutdown()
+            f.server.server_close()
+
+    def fake(self, **k):
+        self.fakes.append(Fake(**k))
+        return self.fakes[-1]
+
+    def test_fixtures_match_their_generator(self):
+        subprocess.run([sys.executable, str(here / 'make-round2-cases.py'), '--check'], check=True,
+                       capture_output=True)
+
+    def test_plan_sizes_order_and_reuse_of_calibration(self):
+        cal, full = r2.plan('calibration'), r2.plan('main')
+        self.assertEqual((len(cal), len(full)), (24, 168))
+        self.assertLessEqual(len(full), r2.MAX_CALLS)
+        self.assertEqual(len({c['call_id'] for c in full}), 168)
+        self.assertLessEqual({c['call_id'] for c in cal}, {c['call_id'] for c in full})
+        for calls in (cal, full):
+            position = {c['call_id']: i for i, c in enumerate(calls)}
+            self.assertTrue(all(position[c['needs']] < i for i, c in enumerate(calls) if 'needs' in c))
+            swaps = sum(a['model'] != b['model'] for a, b in zip(calls, calls[1:]))
+            self.assertEqual(swaps, 2)
+
+    def test_hard_run_completes_both_stages_and_hands_over_the_message(self):
+        fake = self.fake(right=False)
+        self.assertEqual(r2.run(fake.client, self.tmp, 'calibration'), 24)
+        self.assertEqual(r2.run(fake.client, self.tmp, 'main'), 168)
+        self.assertEqual(len(fake.posts), 168)
+        self.assertNotIn('/home/', (self.tmp / 'ledger.jsonl').read_text())
+        self.assertEqual(r2.run(fake.client, self.tmp, 'main'), 168)
+        self.assertEqual(len(fake.posts), 168)  # nothing is sent twice
+        rows = r2.score(r2.replay_lines(self.tmp))
+        self.assertEqual(len(rows), 168)
+        self.assertTrue(any(r['role'] == 'receiver' and r['arm'] == 'json' and r['message_bytes'] for r in rows))
+        out = self.tmp.parent / 'replay.jsonl'
+        self.assertEqual(r2.export(self.tmp, out), 168)
+        with self.assertRaises(live.Refused):
+            r2.export(self.tmp, out)
+
+    def test_main_needs_calibration_that_is_not_too_easy(self):
+        fake = self.fake(right=True)
+        with self.assertRaises(live.Refused):
+            r2.run(fake.client, self.tmp, 'main')
+        self.assertEqual(len(fake.posts), 0)
+        r2.run(fake.client, self.tmp, 'calibration')
+        with self.assertRaisesRegex(live.Refused, 'too easy'):
+            r2.run(fake.client, self.tmp, 'main')
+        self.assertEqual(len(fake.posts), 24)
+
+    def test_failed_sender_skips_its_receiver(self):
+        fake = self.fake(sender_status=500)
+        self.assertEqual(r2.run(fake.client, self.tmp, 'calibration'), 16)
+        rows = r2.score(r2.replay_lines(self.tmp, 'calibration'))
+        self.assertEqual(len(rows), 24)
+        self.assertEqual(sum(r['metrics']['trial_error'] == 'sender failed; receiver not called' for r in rows), 8)
+        with self.assertRaisesRegex(live.Refused, 'too few'):
+            r2.run(fake.client, self.tmp, 'main')
+
+    def test_cap_holds(self):
+        saved, r2.MAX_CALLS = r2.MAX_CALLS, 5
+        try:
+            with self.assertRaisesRegex(live.Refused, 'cap'):
+                r2.run(self.fake().client, self.tmp, 'calibration')
+        finally:
+            r2.MAX_CALLS = saved
+        self.assertEqual(len(self.fakes[-1].posts), 5)
+
+    def test_state_is_separate_from_round_1_and_live_needs_flags(self):
+        self.assertEqual(live.RUN_DIR.name, 'round2-pilot')
+        before = sorted(live.RUN_DIR.glob('*')) if live.RUN_DIR.exists() else None
+        self.assertEqual(r2.main(['plan']), 0)
+        self.assertEqual(r2.main(['run', '--stage', 'calibration']), 1)
+        self.assertEqual(r2.main(['run', '--live', '--stage', 'calibration']), 1)
+        self.assertEqual(sorted(live.RUN_DIR.glob('*')) if live.RUN_DIR.exists() else None, before)
+
+
+if __name__ == '__main__':
+    unittest.main()

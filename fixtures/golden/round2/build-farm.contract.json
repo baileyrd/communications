@@ -1,0 +1,340 @@
+{
+  "version": "0.1-draft",
+  "entities": {
+    "quin": {
+      "kind": "agent"
+    },
+    "quinn": {
+      "kind": "agent"
+    },
+    "run-aab": {
+      "kind": "runner"
+    },
+    "run-ab": {
+      "kind": "runner"
+    },
+    "run-abb": {
+      "kind": "runner"
+    },
+    "run-ba": {
+      "kind": "runner"
+    }
+  },
+  "relations": {
+    "phase": {
+      "subject_kind": "runner",
+      "object_kind": "text"
+    },
+    "queue": {
+      "subject_kind": "runner",
+      "object_kind": "integer"
+    }
+  },
+  "evidence": {
+    "e1": {
+      "sha256": "0b3d46afcb63ab71834979c1caae1c232d1da62bec10febdb9e2dff6d64ab6e5",
+      "locator": "fixture:golden/build-farm.txt"
+    }
+  },
+  "assertions": [
+    {
+      "id": "k01",
+      "subject": "run-ab",
+      "predicate": "queue",
+      "object": {
+        "type": "integer",
+        "value": 1
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 1000
+      },
+      "provenance": {
+        "asserted_by": "quinn",
+        "method": "observed",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 11700,
+        "record_ms": 33600,
+        "interpretation_ms": 33620
+      }
+    },
+    {
+      "id": "k02",
+      "subject": "run-ab",
+      "predicate": "queue",
+      "object": {
+        "type": "integer",
+        "value": 100
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 900
+      },
+      "provenance": {
+        "asserted_by": "quin",
+        "method": "observed",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 15100,
+        "record_ms": 22700,
+        "interpretation_ms": 22720
+      }
+    },
+    {
+      "id": "k03",
+      "subject": "run-aab",
+      "predicate": "phase",
+      "object": {
+        "type": "text",
+        "value": "idle"
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 750
+      },
+      "provenance": {
+        "asserted_by": "quin",
+        "method": "observed",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 10600,
+        "record_ms": 21700,
+        "interpretation_ms": 21730
+      }
+    },
+    {
+      "id": "k04",
+      "subject": "run-aab",
+      "predicate": "phase",
+      "object": {
+        "type": "text",
+        "value": "draining"
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 750
+      },
+      "provenance": {
+        "asserted_by": "quin",
+        "method": "observed",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 11600,
+        "record_ms": 21750,
+        "interpretation_ms": 21760
+      }
+    },
+    {
+      "id": "k05",
+      "subject": "run-ba",
+      "predicate": "queue",
+      "object": {
+        "type": "integer",
+        "value": 1
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 900
+      },
+      "provenance": {
+        "asserted_by": "quin",
+        "method": "inferred",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": null,
+        "record_ms": 34600,
+        "interpretation_ms": 34630
+      }
+    },
+    {
+      "id": "k06",
+      "subject": "run-abb",
+      "predicate": "queue",
+      "object": {
+        "type": "integer",
+        "value": 1
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 700
+      },
+      "provenance": {
+        "asserted_by": "quinn",
+        "method": "inferred",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 9000,
+        "record_ms": 36700,
+        "interpretation_ms": 36730
+      }
+    },
+    {
+      "id": "k07",
+      "subject": "run-aab",
+      "predicate": "queue",
+      "object": {
+        "type": "integer",
+        "value": 100
+      },
+      "uncertainty": {
+        "kind": "unknown"
+      },
+      "provenance": {
+        "asserted_by": "quinn",
+        "method": "observed",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 6600,
+        "record_ms": 37400,
+        "interpretation_ms": 37410
+      }
+    },
+    {
+      "id": "k08",
+      "subject": "run-ab",
+      "predicate": "queue",
+      "object": {
+        "type": "integer",
+        "value": 1
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 100
+      },
+      "provenance": {
+        "asserted_by": "quinn",
+        "method": "reported",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 18100,
+        "record_ms": 21500,
+        "interpretation_ms": 21530
+      }
+    },
+    {
+      "id": "k09",
+      "subject": "run-aab",
+      "predicate": "queue",
+      "object": {
+        "type": "integer",
+        "value": 1
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 700
+      },
+      "provenance": {
+        "asserted_by": "quin",
+        "method": "observed",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 11200,
+        "record_ms": 21400,
+        "interpretation_ms": 21430
+      }
+    },
+    {
+      "id": "k10",
+      "subject": "run-abb",
+      "predicate": "queue",
+      "object": {
+        "type": "integer",
+        "value": 0
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 0
+      },
+      "provenance": {
+        "asserted_by": "quin",
+        "method": "observed",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 2200,
+        "record_ms": 39000,
+        "interpretation_ms": 39020
+      }
+    },
+    {
+      "id": "k11",
+      "subject": "run-aab",
+      "predicate": "phase",
+      "object": {
+        "type": "text",
+        "value": "draining"
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 450
+      },
+      "provenance": {
+        "asserted_by": "quin",
+        "method": "reported",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": null,
+        "record_ms": 20800,
+        "interpretation_ms": 20820
+      }
+    },
+    {
+      "id": "k12",
+      "subject": "run-abb",
+      "predicate": "queue",
+      "object": {
+        "type": "integer",
+        "value": 1
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 450
+      },
+      "provenance": {
+        "asserted_by": "quinn",
+        "method": "inferred",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 15200,
+        "record_ms": 29400,
+        "interpretation_ms": 29410
+      }
+    }
+  ]
+}

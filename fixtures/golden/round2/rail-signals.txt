@@ -1,0 +1,14 @@
+Authored synthetic report rail-signals. All times are UTC epoch milliseconds. Assertion ids keep distinct claims apart; none is resolved truth.
+Entities (id: kind): noor: agent, nour: agent, sig-1a: signal, sig-a1: signal, sig-al: signal.
+Relations (id: subject kind -> object kind): aspect: signal -> text, clear: signal -> boolean.
+Every statement cites evidence e1, which is this report.
+nour, method inferred (worked it out), says sig-al had aspect = "green" at 6600; recorded 27200, interpreted 27230. nour put confidence at 750 permille. (k03)
+Entry k10: at 12200, sig-al clear was true, according to nour (method observed (saw for themselves)), who put confidence at 700 permille. Written down at 30500 and read at 30530.
+Recorded at 38200 as k09 (interpreted 38220): aspect of sig-al = "green", happening at 5500. Source nour, method inferred (worked it out); they put confidence at 0 permille.
+nour, method observed (saw for themselves), says sig-al had clear = true at 5900; recorded 35000, interpreted 35020. nour gave no confidence. (k02)
+Entry k08: at 3300, sig-a1 clear was false, according to nour (method reported (passed on what they were told)), who put confidence at 750 permille. Written down at 26200 and read at 26230.
+Recorded at 35600 as k01 (interpreted 35630): clear of sig-al = false, happening at 15900. Source noor, method observed (saw for themselves); they put confidence at 900 permille.
+nour, method reported (passed on what they were told), says sig-al had clear = true at 18400; recorded 39200, interpreted 39220. nour put confidence at 100 permille. (k05)
+Entry k04: at 1600, sig-al aspect was "amber", according to nour (correcting themselves, method observed (saw for themselves)), who put confidence at 0 permille. Written down at 27250 and read at 27270.
+Recorded at 29100 as k07 (interpreted 29130): clear of sig-a1 = false, happening at an unknown time. Source nour, method inferred (worked it out); they gave no confidence.
+nour, method observed (saw for themselves), says sig-1a had clear = false at 10600; recorded 35100, interpreted 35130. nour gave no confidence. (k06)

@@ -1,0 +1,15 @@
+Authored synthetic report cold-store. All times are UTC epoch milliseconds. Assertion ids keep distinct claims apart; none is resolved truth.
+Entities (id: kind): fz-03: freezer, fz-30: freezer, fz-33: freezer, pela: agent, pell: agent, sensor-x: agent.
+Relations (id: subject kind -> object kind): celsius: freezer -> integer, sealed: freezer -> boolean.
+Every statement cites evidence e1, which is this report.
+pela, method inferred (worked it out), says fz-33 had sealed = true at 17000; recorded 39000, interpreted 39020. pela put confidence at 750 permille. (k11)
+Entry k03: at 11500, fz-03 celsius was 18, according to sensor-x (method inferred (worked it out)), who put confidence at 750 permille. Written down at 24800 and read at 24810.
+Recorded at 38200 as k06 (interpreted 38210): celsius of fz-03 = -18, happening at 4300. Source pell, method observed (saw for themselves); they put confidence at 750 permille.
+sensor-x, method observed (saw for themselves), says fz-30 had celsius = -8 at 1100; recorded 29200, interpreted 29230. sensor-x gave no confidence. (k08)
+Entry k01: at 13100, fz-30 sealed was true, according to pell (method observed (saw for themselves)), who put confidence at 0 permille. Written down at 29000 and read at 29020.
+Recorded at 38800 as k09 (interpreted 38830): sealed of fz-03 = true, happening at 13500. Source pela, method observed (saw for themselves); they put confidence at 0 permille.
+pell, method reported (passed on what they were told), says fz-03 had celsius = -8 at an unknown time; recorded 22900, interpreted 22910. pell put confidence at 1000 permille. (k05)
+Entry k07: at 18800, fz-33 sealed was false, according to sensor-x (method observed (saw for themselves)), who put confidence at 750 permille. Written down at 27300 and read at 27320.
+Recorded at 26700 as k02 (interpreted 26710): sealed of fz-30 = false, happening at 8000. Source sensor-x, method observed (saw for themselves); they put confidence at 1000 permille.
+sensor-x, correcting themselves, method observed (saw for themselves), says fz-03 had celsius = -8 at 10200; recorded 24850, interpreted 24860. sensor-x put confidence at 900 permille. (k04)
+Entry k10: at 17800, fz-03 sealed was false, according to sensor-x (method observed (saw for themselves)), who put confidence at 700 permille. Written down at 22600 and read at 22630.

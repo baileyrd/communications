@@ -1,0 +1,17 @@
+Authored synthetic report seed-bank. All times are UTC epoch milliseconds. Assertion ids keep distinct claims apart; none is resolved truth.
+Entities (id: kind): camera: agent, rudi: agent, ruth: agent, tray-6: tray, tray-66: tray, tray-69: tray, tray-9: tray.
+Relations (id: subject kind -> object kind): count: tray -> integer, shelf: tray -> text.
+Every statement cites evidence e1, which is this report.
+rudi, method inferred (worked it out), says tray-9 had count = 9 at 11800; recorded 30400, interpreted 30410. rudi put confidence at 0 permille. (k05)
+Entry k10: at 17900, tray-66 count was 6, according to ruth (method reported (passed on what they were told)), who put confidence at 450 permille. Written down at 37100 and read at 37110.
+Recorded at 26700 as k13 (interpreted 26710): shelf of tray-6 = "north bay 2", happening at 5800. Source camera, method reported (passed on what they were told); they put confidence at 700 permille.
+camera, method inferred (worked it out), says tray-66 had count = 96 at an unknown time; recorded 36000, interpreted 36030. camera put confidence at 750 permille. (k06)
+Entry k07: at an unknown time, tray-9 count was 6, according to rudi (method reported (passed on what they were told)), who put confidence at 750 permille. Written down at 20200 and read at 20220.
+Recorded at 31200 as k09 (interpreted 31220): shelf of tray-6 = "north bay", happening at 15200. Source ruth, method observed (saw for themselves); they put confidence at 900 permille.
+camera, method observed (saw for themselves), says tray-6 had count = 9 at 14000; recorded 26900, interpreted 26930. camera put confidence at 100 permille. (k02)
+Entry k01: at 12200, tray-6 count was 6, according to rudi (method observed (saw for themselves)), who put confidence at 750 permille. Written down at 22500 and read at 22530.
+Recorded at 22250 as k04 (interpreted 22270): count of tray-69 = 9, happening at 1200. Source ruth, correcting themselves, method inferred (worked it out); they gave no confidence.
+camera, method observed (saw for themselves), says tray-9 had count = 9 at 5100; recorded 23000, interpreted 23010. camera put confidence at 100 permille. (k08)
+Entry k12: at 14600, tray-69 count was 96, according to ruth (method observed (saw for themselves)), who put confidence at 450 permille. Written down at 34400 and read at 34410.
+Recorded at 22200 as k03 (interpreted 22210): count of tray-69 = 0, happening at 3300. Source ruth, method inferred (worked it out); they put confidence at 750 permille.
+rudi, method observed (saw for themselves), says tray-66 had count = 96 at 11400; recorded 29600, interpreted 29620. rudi put confidence at 900 permille. (k11)

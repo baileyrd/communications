@@ -1,0 +1,507 @@
+{
+  "version": "0.1-draft",
+  "entities": {
+    "depot-east": {
+      "kind": "depot"
+    },
+    "depot-eats": {
+      "kind": "depot"
+    },
+    "depot-west": {
+      "kind": "depot"
+    },
+    "tracker": {
+      "kind": "agent"
+    },
+    "van-kk": {
+      "kind": "van"
+    },
+    "van-kx": {
+      "kind": "van"
+    },
+    "van-kxx": {
+      "kind": "van"
+    },
+    "van-xk": {
+      "kind": "van"
+    },
+    "van-xx": {
+      "kind": "van"
+    },
+    "yana": {
+      "kind": "agent"
+    },
+    "yara": {
+      "kind": "agent"
+    }
+  },
+  "relations": {
+    "depot": {
+      "subject_kind": "van",
+      "object_kind": "depot"
+    },
+    "fuel": {
+      "subject_kind": "van",
+      "object_kind": "integer"
+    },
+    "locked": {
+      "subject_kind": "van",
+      "object_kind": "boolean"
+    }
+  },
+  "evidence": {
+    "e1": {
+      "sha256": "0ad79251df52daffc42242baead203d7f5df4e7644b35fa1045961fd78912537",
+      "locator": "fixture:golden/fleet-vans.txt"
+    }
+  },
+  "assertions": [
+    {
+      "id": "k01",
+      "subject": "van-kk",
+      "predicate": "fuel",
+      "object": {
+        "type": "integer",
+        "value": 25
+      },
+      "uncertainty": {
+        "kind": "unknown"
+      },
+      "provenance": {
+        "asserted_by": "yara",
+        "method": "observed",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 12300,
+        "record_ms": 25900,
+        "interpretation_ms": 25930
+      }
+    },
+    {
+      "id": "k02",
+      "subject": "van-kk",
+      "predicate": "fuel",
+      "object": {
+        "type": "integer",
+        "value": 52
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 0
+      },
+      "provenance": {
+        "asserted_by": "tracker",
+        "method": "reported",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 15800,
+        "record_ms": 32700,
+        "interpretation_ms": 32730
+      }
+    },
+    {
+      "id": "k03",
+      "subject": "van-kx",
+      "predicate": "depot",
+      "object": {
+        "type": "entity",
+        "value": "depot-west"
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 700
+      },
+      "provenance": {
+        "asserted_by": "yara",
+        "method": "inferred",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 8300,
+        "record_ms": 26300,
+        "interpretation_ms": 26320
+      }
+    },
+    {
+      "id": "k04",
+      "subject": "van-kx",
+      "predicate": "depot",
+      "object": {
+        "type": "entity",
+        "value": "depot-eats"
+      },
+      "uncertainty": {
+        "kind": "unknown"
+      },
+      "provenance": {
+        "asserted_by": "yara",
+        "method": "observed",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 15600,
+        "record_ms": 26350,
+        "interpretation_ms": 26360
+      }
+    },
+    {
+      "id": "k05",
+      "subject": "van-kxx",
+      "predicate": "locked",
+      "object": {
+        "type": "boolean",
+        "value": false
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 1000
+      },
+      "provenance": {
+        "asserted_by": "tracker",
+        "method": "observed",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 6400,
+        "record_ms": 34500,
+        "interpretation_ms": 34510
+      }
+    },
+    {
+      "id": "k06",
+      "subject": "van-kk",
+      "predicate": "locked",
+      "object": {
+        "type": "boolean",
+        "value": true
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 100
+      },
+      "provenance": {
+        "asserted_by": "yana",
+        "method": "reported",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 6100,
+        "record_ms": 34700,
+        "interpretation_ms": 34730
+      }
+    },
+    {
+      "id": "k07",
+      "subject": "van-xx",
+      "predicate": "locked",
+      "object": {
+        "type": "boolean",
+        "value": false
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 100
+      },
+      "provenance": {
+        "asserted_by": "yana",
+        "method": "observed",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": null,
+        "record_ms": 29200,
+        "interpretation_ms": 29210
+      }
+    },
+    {
+      "id": "k08",
+      "subject": "van-xk",
+      "predicate": "depot",
+      "object": {
+        "type": "entity",
+        "value": "depot-east"
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 700
+      },
+      "provenance": {
+        "asserted_by": "tracker",
+        "method": "observed",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 16800,
+        "record_ms": 23900,
+        "interpretation_ms": 23930
+      }
+    },
+    {
+      "id": "k09",
+      "subject": "van-kx",
+      "predicate": "locked",
+      "object": {
+        "type": "boolean",
+        "value": true
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 1000
+      },
+      "provenance": {
+        "asserted_by": "yana",
+        "method": "reported",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 6700,
+        "record_ms": 36600,
+        "interpretation_ms": 36620
+      }
+    },
+    {
+      "id": "k10",
+      "subject": "van-kx",
+      "predicate": "depot",
+      "object": {
+        "type": "entity",
+        "value": "depot-east"
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 900
+      },
+      "provenance": {
+        "asserted_by": "yana",
+        "method": "inferred",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 11800,
+        "record_ms": 38500,
+        "interpretation_ms": 38510
+      }
+    },
+    {
+      "id": "k11",
+      "subject": "van-kk",
+      "predicate": "depot",
+      "object": {
+        "type": "entity",
+        "value": "depot-eats"
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 0
+      },
+      "provenance": {
+        "asserted_by": "tracker",
+        "method": "observed",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 2400,
+        "record_ms": 36300,
+        "interpretation_ms": 36310
+      }
+    },
+    {
+      "id": "k12",
+      "subject": "van-xx",
+      "predicate": "depot",
+      "object": {
+        "type": "entity",
+        "value": "depot-east"
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 1000
+      },
+      "provenance": {
+        "asserted_by": "yana",
+        "method": "inferred",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 14500,
+        "record_ms": 33900,
+        "interpretation_ms": 33920
+      }
+    },
+    {
+      "id": "k13",
+      "subject": "van-kk",
+      "predicate": "locked",
+      "object": {
+        "type": "boolean",
+        "value": false
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 450
+      },
+      "provenance": {
+        "asserted_by": "tracker",
+        "method": "observed",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 12800,
+        "record_ms": 30000,
+        "interpretation_ms": 30030
+      }
+    },
+    {
+      "id": "k14",
+      "subject": "van-xk",
+      "predicate": "locked",
+      "object": {
+        "type": "boolean",
+        "value": false
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 700
+      },
+      "provenance": {
+        "asserted_by": "tracker",
+        "method": "inferred",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 2100,
+        "record_ms": 34000,
+        "interpretation_ms": 34030
+      }
+    },
+    {
+      "id": "k15",
+      "subject": "van-kk",
+      "predicate": "locked",
+      "object": {
+        "type": "boolean",
+        "value": true
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 750
+      },
+      "provenance": {
+        "asserted_by": "tracker",
+        "method": "observed",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 16600,
+        "record_ms": 20100,
+        "interpretation_ms": 20130
+      }
+    },
+    {
+      "id": "k16",
+      "subject": "van-xx",
+      "predicate": "fuel",
+      "object": {
+        "type": "integer",
+        "value": 52
+      },
+      "uncertainty": {
+        "kind": "unknown"
+      },
+      "provenance": {
+        "asserted_by": "tracker",
+        "method": "reported",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 8000,
+        "record_ms": 30100,
+        "interpretation_ms": 30130
+      }
+    },
+    {
+      "id": "k17",
+      "subject": "van-kx",
+      "predicate": "fuel",
+      "object": {
+        "type": "integer",
+        "value": 52
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 0
+      },
+      "provenance": {
+        "asserted_by": "yara",
+        "method": "observed",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 13800,
+        "record_ms": 29300,
+        "interpretation_ms": 29310
+      }
+    },
+    {
+      "id": "k18",
+      "subject": "van-xk",
+      "predicate": "depot",
+      "object": {
+        "type": "entity",
+        "value": "depot-eats"
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 750
+      },
+      "provenance": {
+        "asserted_by": "yana",
+        "method": "reported",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 10100,
+        "record_ms": 36500,
+        "interpretation_ms": 36520
+      }
+    }
+  ]
+}

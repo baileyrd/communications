@@ -1,0 +1,263 @@
+{
+  "version": "0.1-draft",
+  "entities": {
+    "iris": {
+      "kind": "agent"
+    },
+    "irma": {
+      "kind": "agent"
+    },
+    "ivo": {
+      "kind": "agent"
+    },
+    "room-12": {
+      "kind": "room"
+    },
+    "room-121": {
+      "kind": "room"
+    },
+    "room-21": {
+      "kind": "room"
+    }
+  },
+  "relations": {
+    "occupied": {
+      "subject_kind": "room",
+      "object_kind": "boolean"
+    },
+    "status": {
+      "subject_kind": "room",
+      "object_kind": "text"
+    }
+  },
+  "evidence": {
+    "e1": {
+      "sha256": "4e163b08f03189d20acd446d09604ef4638c1c77b3510edebeb031b4ad82866e",
+      "locator": "fixture:golden/clinic-rooms.txt"
+    }
+  },
+  "assertions": [
+    {
+      "id": "k01",
+      "subject": "room-21",
+      "predicate": "status",
+      "object": {
+        "type": "text",
+        "value": "ready"
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 700
+      },
+      "provenance": {
+        "asserted_by": "irma",
+        "method": "observed",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 14000,
+        "record_ms": 33300,
+        "interpretation_ms": 33330
+      }
+    },
+    {
+      "id": "k02",
+      "subject": "room-21",
+      "predicate": "status",
+      "object": {
+        "type": "text",
+        "value": "ready soon"
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 750
+      },
+      "provenance": {
+        "asserted_by": "iris",
+        "method": "inferred",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 4800,
+        "record_ms": 28800,
+        "interpretation_ms": 28810
+      }
+    },
+    {
+      "id": "k03",
+      "subject": "room-21",
+      "predicate": "occupied",
+      "object": {
+        "type": "boolean",
+        "value": true
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 0
+      },
+      "provenance": {
+        "asserted_by": "irma",
+        "method": "observed",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 6000,
+        "record_ms": 21200,
+        "interpretation_ms": 21210
+      }
+    },
+    {
+      "id": "k04",
+      "subject": "room-21",
+      "predicate": "occupied",
+      "object": {
+        "type": "boolean",
+        "value": false
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 0
+      },
+      "provenance": {
+        "asserted_by": "irma",
+        "method": "reported",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 1300,
+        "record_ms": 21250,
+        "interpretation_ms": 21280
+      }
+    },
+    {
+      "id": "k05",
+      "subject": "room-12",
+      "predicate": "occupied",
+      "object": {
+        "type": "boolean",
+        "value": true
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 750
+      },
+      "provenance": {
+        "asserted_by": "irma",
+        "method": "observed",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 3600,
+        "record_ms": 24400,
+        "interpretation_ms": 24410
+      }
+    },
+    {
+      "id": "k06",
+      "subject": "room-121",
+      "predicate": "status",
+      "object": {
+        "type": "text",
+        "value": "ready"
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 100
+      },
+      "provenance": {
+        "asserted_by": "ivo",
+        "method": "reported",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 15100,
+        "record_ms": 30600,
+        "interpretation_ms": 30630
+      }
+    },
+    {
+      "id": "k07",
+      "subject": "room-12",
+      "predicate": "occupied",
+      "object": {
+        "type": "boolean",
+        "value": false
+      },
+      "uncertainty": {
+        "kind": "unknown"
+      },
+      "provenance": {
+        "asserted_by": "ivo",
+        "method": "inferred",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 18400,
+        "record_ms": 27700,
+        "interpretation_ms": 27710
+      }
+    },
+    {
+      "id": "k08",
+      "subject": "room-121",
+      "predicate": "occupied",
+      "object": {
+        "type": "boolean",
+        "value": false
+      },
+      "uncertainty": {
+        "kind": "unknown"
+      },
+      "provenance": {
+        "asserted_by": "ivo",
+        "method": "reported",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": null,
+        "record_ms": 28600,
+        "interpretation_ms": 28630
+      }
+    },
+    {
+      "id": "k09",
+      "subject": "room-12",
+      "predicate": "status",
+      "object": {
+        "type": "text",
+        "value": "not ready"
+      },
+      "uncertainty": {
+        "kind": "unknown"
+      },
+      "provenance": {
+        "asserted_by": "irma",
+        "method": "reported",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 15900,
+        "record_ms": 35200,
+        "interpretation_ms": 35210
+      }
+    }
+  ]
+}

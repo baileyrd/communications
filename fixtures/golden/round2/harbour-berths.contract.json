@@ -1,0 +1,393 @@
+{
+  "version": "0.1-draft",
+  "entities": {
+    "berth-14": {
+      "kind": "berth"
+    },
+    "berth-4": {
+      "kind": "berth"
+    },
+    "berth-41": {
+      "kind": "berth"
+    },
+    "mv-olra": {
+      "kind": "vessel"
+    },
+    "mv-ora": {
+      "kind": "vessel"
+    },
+    "mv-orla": {
+      "kind": "vessel"
+    },
+    "mv-orlo": {
+      "kind": "vessel"
+    },
+    "tomas": {
+      "kind": "agent"
+    },
+    "tomos": {
+      "kind": "agent"
+    }
+  },
+  "relations": {
+    "berth": {
+      "subject_kind": "vessel",
+      "object_kind": "berth"
+    },
+    "moored": {
+      "subject_kind": "vessel",
+      "object_kind": "boolean"
+    }
+  },
+  "evidence": {
+    "e1": {
+      "sha256": "a22194f872fde62ea80d1f2178249421cbdd2c956d3e2662cd6645dd5014c09e",
+      "locator": "fixture:golden/harbour-berths.txt"
+    }
+  },
+  "assertions": [
+    {
+      "id": "k01",
+      "subject": "mv-orla",
+      "predicate": "moored",
+      "object": {
+        "type": "boolean",
+        "value": false
+      },
+      "uncertainty": {
+        "kind": "unknown"
+      },
+      "provenance": {
+        "asserted_by": "tomas",
+        "method": "observed",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 14800,
+        "record_ms": 37100,
+        "interpretation_ms": 37110
+      }
+    },
+    {
+      "id": "k02",
+      "subject": "mv-orla",
+      "predicate": "moored",
+      "object": {
+        "type": "boolean",
+        "value": true
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 1000
+      },
+      "provenance": {
+        "asserted_by": "tomos",
+        "method": "reported",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 6500,
+        "record_ms": 29200,
+        "interpretation_ms": 29230
+      }
+    },
+    {
+      "id": "k03",
+      "subject": "mv-orlo",
+      "predicate": "berth",
+      "object": {
+        "type": "entity",
+        "value": "berth-14"
+      },
+      "uncertainty": {
+        "kind": "unknown"
+      },
+      "provenance": {
+        "asserted_by": "tomas",
+        "method": "inferred",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 7000,
+        "record_ms": 21200,
+        "interpretation_ms": 21230
+      }
+    },
+    {
+      "id": "k04",
+      "subject": "mv-orlo",
+      "predicate": "berth",
+      "object": {
+        "type": "entity",
+        "value": "berth-41"
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 1000
+      },
+      "provenance": {
+        "asserted_by": "tomas",
+        "method": "reported",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 7700,
+        "record_ms": 21250,
+        "interpretation_ms": 21270
+      }
+    },
+    {
+      "id": "k05",
+      "subject": "mv-olra",
+      "predicate": "berth",
+      "object": {
+        "type": "entity",
+        "value": "berth-41"
+      },
+      "uncertainty": {
+        "kind": "unknown"
+      },
+      "provenance": {
+        "asserted_by": "tomas",
+        "method": "reported",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 16400,
+        "record_ms": 34200,
+        "interpretation_ms": 34230
+      }
+    },
+    {
+      "id": "k06",
+      "subject": "mv-olra",
+      "predicate": "berth",
+      "object": {
+        "type": "entity",
+        "value": "berth-41"
+      },
+      "uncertainty": {
+        "kind": "unknown"
+      },
+      "provenance": {
+        "asserted_by": "tomas",
+        "method": "inferred",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 13700,
+        "record_ms": 26300,
+        "interpretation_ms": 26320
+      }
+    },
+    {
+      "id": "k07",
+      "subject": "mv-olra",
+      "predicate": "moored",
+      "object": {
+        "type": "boolean",
+        "value": true
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 0
+      },
+      "provenance": {
+        "asserted_by": "tomas",
+        "method": "observed",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 7100,
+        "record_ms": 38200,
+        "interpretation_ms": 38210
+      }
+    },
+    {
+      "id": "k08",
+      "subject": "mv-orla",
+      "predicate": "moored",
+      "object": {
+        "type": "boolean",
+        "value": true
+      },
+      "uncertainty": {
+        "kind": "unknown"
+      },
+      "provenance": {
+        "asserted_by": "tomas",
+        "method": "inferred",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 6400,
+        "record_ms": 31900,
+        "interpretation_ms": 31930
+      }
+    },
+    {
+      "id": "k09",
+      "subject": "mv-orlo",
+      "predicate": "moored",
+      "object": {
+        "type": "boolean",
+        "value": false
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 700
+      },
+      "provenance": {
+        "asserted_by": "tomos",
+        "method": "observed",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 8100,
+        "record_ms": 22700,
+        "interpretation_ms": 22730
+      }
+    },
+    {
+      "id": "k10",
+      "subject": "mv-olra",
+      "predicate": "moored",
+      "object": {
+        "type": "boolean",
+        "value": false
+      },
+      "uncertainty": {
+        "kind": "unknown"
+      },
+      "provenance": {
+        "asserted_by": "tomas",
+        "method": "observed",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 3800,
+        "record_ms": 30600,
+        "interpretation_ms": 30630
+      }
+    },
+    {
+      "id": "k11",
+      "subject": "mv-olra",
+      "predicate": "moored",
+      "object": {
+        "type": "boolean",
+        "value": false
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 700
+      },
+      "provenance": {
+        "asserted_by": "tomos",
+        "method": "inferred",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 2500,
+        "record_ms": 23900,
+        "interpretation_ms": 23920
+      }
+    },
+    {
+      "id": "k12",
+      "subject": "mv-olra",
+      "predicate": "berth",
+      "object": {
+        "type": "entity",
+        "value": "berth-4"
+      },
+      "uncertainty": {
+        "kind": "unknown"
+      },
+      "provenance": {
+        "asserted_by": "tomos",
+        "method": "reported",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 13000,
+        "record_ms": 23100,
+        "interpretation_ms": 23110
+      }
+    },
+    {
+      "id": "k13",
+      "subject": "mv-orla",
+      "predicate": "moored",
+      "object": {
+        "type": "boolean",
+        "value": false
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 1000
+      },
+      "provenance": {
+        "asserted_by": "tomos",
+        "method": "reported",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 4500,
+        "record_ms": 25200,
+        "interpretation_ms": 25220
+      }
+    },
+    {
+      "id": "k14",
+      "subject": "mv-orlo",
+      "predicate": "moored",
+      "object": {
+        "type": "boolean",
+        "value": false
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 900
+      },
+      "provenance": {
+        "asserted_by": "tomos",
+        "method": "observed",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 6200,
+        "record_ms": 29100,
+        "interpretation_ms": 29130
+      }
+    }
+  ]
+}

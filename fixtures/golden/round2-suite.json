@@ -1,0 +1,3794 @@
+{
+ "version": 1,
+ "cases": [
+  {
+   "id": "dock-pumps",
+   "source_sha256": "078bf9b7498baf3ab2fd9f3d8dc51b220bc986fda7384a29838db42982227dcc",
+   "facts": [
+    {
+     "id": "k01",
+     "subject": "pump-7",
+     "relation": "running",
+     "value": {
+      "type": "boolean",
+      "value": true
+     },
+     "by": "amara",
+     "method": "observed",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 14900,
+     "recorded_ms": 33100,
+     "interpreted_ms": 33120,
+     "confidence_permille": null
+    },
+    {
+     "id": "k02",
+     "subject": "pump-7",
+     "relation": "running",
+     "value": {
+      "type": "boolean",
+      "value": false
+     },
+     "by": "amaru",
+     "method": "observed",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 12600,
+     "recorded_ms": 33900,
+     "interpreted_ms": 33910,
+     "confidence_permille": 0
+    },
+    {
+     "id": "k03",
+     "subject": "pump-l",
+     "relation": "running",
+     "value": {
+      "type": "boolean",
+      "value": true
+     },
+     "by": "amara",
+     "method": "reported",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 1900,
+     "recorded_ms": 31800,
+     "interpreted_ms": 31830,
+     "confidence_permille": 450
+    },
+    {
+     "id": "k04",
+     "subject": "pump-l",
+     "relation": "running",
+     "value": {
+      "type": "boolean",
+      "value": false
+     },
+     "by": "amara",
+     "method": "inferred",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 3900,
+     "recorded_ms": 31850,
+     "interpreted_ms": 31880,
+     "confidence_permille": 450
+    },
+    {
+     "id": "k05",
+     "subject": "pump-1",
+     "relation": "pressure",
+     "value": {
+      "type": "integer",
+      "value": 0
+     },
+     "by": "amaru",
+     "method": "reported",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 16200,
+     "recorded_ms": 31200,
+     "interpreted_ms": 31230,
+     "confidence_permille": null
+    },
+    {
+     "id": "k06",
+     "subject": "pump-1",
+     "relation": "running",
+     "value": {
+      "type": "boolean",
+      "value": true
+     },
+     "by": "amara",
+     "method": "inferred",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 9100,
+     "recorded_ms": 24900,
+     "interpreted_ms": 24920,
+     "confidence_permille": 0
+    },
+    {
+     "id": "k07",
+     "subject": "pump-l",
+     "relation": "pressure",
+     "value": {
+      "type": "integer",
+      "value": 0
+     },
+     "by": "amaru",
+     "method": "inferred",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 15700,
+     "recorded_ms": 38100,
+     "interpreted_ms": 38110,
+     "confidence_permille": 700
+    },
+    {
+     "id": "k08",
+     "subject": "pump-7",
+     "relation": "pressure",
+     "value": {
+      "type": "integer",
+      "value": 0
+     },
+     "by": "amaru",
+     "method": "inferred",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 5400,
+     "recorded_ms": 30000,
+     "interpreted_ms": 30010,
+     "confidence_permille": 900
+    }
+   ],
+   "entity_kinds": {
+    "amara": "agent",
+    "amaru": "agent",
+    "pump-1": "pump",
+    "pump-7": "pump",
+    "pump-l": "pump"
+   },
+   "relation_kinds": {
+    "pressure": [
+     "pump",
+     "integer"
+    ],
+    "running": [
+     "pump",
+     "boolean"
+    ]
+   },
+   "questions": [
+    {
+     "id": "c1",
+     "task": "comprehension",
+     "prompt": "Return the ids of assertions made by amara with method observed, in lexical order. Return an array.",
+     "expected": [
+      "k01"
+     ]
+    },
+    {
+     "id": "c2",
+     "task": "comprehension",
+     "prompt": "Which subjects have two or more different values asserted for relation running? Return an array of entity ids in lexical order.",
+     "expected": [
+      "pump-7",
+      "pump-l"
+     ]
+    },
+    {
+     "id": "a1",
+     "task": "application",
+     "prompt": "For pump-7 and relation running, use only assertions with a known event time. Return the value of the one with the latest event time.",
+     "expected": true
+    },
+    {
+     "id": "a2",
+     "task": "application",
+     "prompt": "Return the ids of assertions that have a known event time and a known confidence of at least 700 permille, ordered by event time, earliest first. Return an array.",
+     "expected": [
+      "k08",
+      "k07"
+     ]
+    },
+    {
+     "id": "a3",
+     "task": "application",
+     "prompt": "Take the assertions by amara about pump-l and relation running. Return the value of the one recorded last.",
+     "expected": false
+    }
+   ]
+  },
+  {
+   "id": "clinic-rooms",
+   "source_sha256": "4e163b08f03189d20acd446d09604ef4638c1c77b3510edebeb031b4ad82866e",
+   "facts": [
+    {
+     "id": "k01",
+     "subject": "room-21",
+     "relation": "status",
+     "value": {
+      "type": "text",
+      "value": "ready"
+     },
+     "by": "irma",
+     "method": "observed",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 14000,
+     "recorded_ms": 33300,
+     "interpreted_ms": 33330,
+     "confidence_permille": 700
+    },
+    {
+     "id": "k02",
+     "subject": "room-21",
+     "relation": "status",
+     "value": {
+      "type": "text",
+      "value": "ready soon"
+     },
+     "by": "iris",
+     "method": "inferred",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 4800,
+     "recorded_ms": 28800,
+     "interpreted_ms": 28810,
+     "confidence_permille": 750
+    },
+    {
+     "id": "k03",
+     "subject": "room-21",
+     "relation": "occupied",
+     "value": {
+      "type": "boolean",
+      "value": true
+     },
+     "by": "irma",
+     "method": "observed",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 6000,
+     "recorded_ms": 21200,
+     "interpreted_ms": 21210,
+     "confidence_permille": 0
+    },
+    {
+     "id": "k04",
+     "subject": "room-21",
+     "relation": "occupied",
+     "value": {
+      "type": "boolean",
+      "value": false
+     },
+     "by": "irma",
+     "method": "reported",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 1300,
+     "recorded_ms": 21250,
+     "interpreted_ms": 21280,
+     "confidence_permille": 0
+    },
+    {
+     "id": "k05",
+     "subject": "room-12",
+     "relation": "occupied",
+     "value": {
+      "type": "boolean",
+      "value": true
+     },
+     "by": "irma",
+     "method": "observed",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 3600,
+     "recorded_ms": 24400,
+     "interpreted_ms": 24410,
+     "confidence_permille": 750
+    },
+    {
+     "id": "k06",
+     "subject": "room-121",
+     "relation": "status",
+     "value": {
+      "type": "text",
+      "value": "ready"
+     },
+     "by": "ivo",
+     "method": "reported",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 15100,
+     "recorded_ms": 30600,
+     "interpreted_ms": 30630,
+     "confidence_permille": 100
+    },
+    {
+     "id": "k07",
+     "subject": "room-12",
+     "relation": "occupied",
+     "value": {
+      "type": "boolean",
+      "value": false
+     },
+     "by": "ivo",
+     "method": "inferred",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 18400,
+     "recorded_ms": 27700,
+     "interpreted_ms": 27710,
+     "confidence_permille": null
+    },
+    {
+     "id": "k08",
+     "subject": "room-121",
+     "relation": "occupied",
+     "value": {
+      "type": "boolean",
+      "value": false
+     },
+     "by": "ivo",
+     "method": "reported",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": null,
+     "recorded_ms": 28600,
+     "interpreted_ms": 28630,
+     "confidence_permille": null
+    },
+    {
+     "id": "k09",
+     "subject": "room-12",
+     "relation": "status",
+     "value": {
+      "type": "text",
+      "value": "not ready"
+     },
+     "by": "irma",
+     "method": "reported",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 15900,
+     "recorded_ms": 35200,
+     "interpreted_ms": 35210,
+     "confidence_permille": null
+    }
+   ],
+   "entity_kinds": {
+    "iris": "agent",
+    "irma": "agent",
+    "ivo": "agent",
+    "room-12": "room",
+    "room-121": "room",
+    "room-21": "room"
+   },
+   "relation_kinds": {
+    "occupied": [
+     "room",
+     "boolean"
+    ],
+    "status": [
+     "room",
+     "text"
+    ]
+   },
+   "questions": [
+    {
+     "id": "c1",
+     "task": "comprehension",
+     "prompt": "Return the ids of assertions made by irma with method observed, in lexical order. Return an array.",
+     "expected": [
+      "k01",
+      "k03",
+      "k05"
+     ]
+    },
+    {
+     "id": "c2",
+     "task": "comprehension",
+     "prompt": "Which subjects have two or more different values asserted for relation status? Return an array of entity ids in lexical order.",
+     "expected": [
+      "room-21"
+     ]
+    },
+    {
+     "id": "a1",
+     "task": "application",
+     "prompt": "For room-21 and relation status, use only assertions with a known event time. Return the value of the one with the latest event time.",
+     "expected": "ready"
+    },
+    {
+     "id": "a2",
+     "task": "application",
+     "prompt": "Return the ids of assertions that have a known event time and a known confidence of at least 700 permille, ordered by event time, earliest first. Return an array.",
+     "expected": [
+      "k05",
+      "k02",
+      "k01"
+     ]
+    },
+    {
+     "id": "a3",
+     "task": "application",
+     "prompt": "Take the assertions by irma about room-21 and relation occupied. Return the value of the one recorded last.",
+     "expected": false
+    }
+   ]
+  },
+  {
+   "id": "rail-signals",
+   "source_sha256": "05c5a47d749d313e54adefdebb4891836970371b270c8b6e88e54dd482e6e4c0",
+   "facts": [
+    {
+     "id": "k01",
+     "subject": "sig-al",
+     "relation": "clear",
+     "value": {
+      "type": "boolean",
+      "value": false
+     },
+     "by": "noor",
+     "method": "observed",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 15900,
+     "recorded_ms": 35600,
+     "interpreted_ms": 35630,
+     "confidence_permille": 900
+    },
+    {
+     "id": "k02",
+     "subject": "sig-al",
+     "relation": "clear",
+     "value": {
+      "type": "boolean",
+      "value": true
+     },
+     "by": "nour",
+     "method": "observed",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 5900,
+     "recorded_ms": 35000,
+     "interpreted_ms": 35020,
+     "confidence_permille": null
+    },
+    {
+     "id": "k03",
+     "subject": "sig-al",
+     "relation": "aspect",
+     "value": {
+      "type": "text",
+      "value": "green"
+     },
+     "by": "nour",
+     "method": "inferred",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 6600,
+     "recorded_ms": 27200,
+     "interpreted_ms": 27230,
+     "confidence_permille": 750
+    },
+    {
+     "id": "k04",
+     "subject": "sig-al",
+     "relation": "aspect",
+     "value": {
+      "type": "text",
+      "value": "amber"
+     },
+     "by": "nour",
+     "method": "observed",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 1600,
+     "recorded_ms": 27250,
+     "interpreted_ms": 27270,
+     "confidence_permille": 0
+    },
+    {
+     "id": "k05",
+     "subject": "sig-al",
+     "relation": "clear",
+     "value": {
+      "type": "boolean",
+      "value": true
+     },
+     "by": "nour",
+     "method": "reported",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 18400,
+     "recorded_ms": 39200,
+     "interpreted_ms": 39220,
+     "confidence_permille": 100
+    },
+    {
+     "id": "k06",
+     "subject": "sig-1a",
+     "relation": "clear",
+     "value": {
+      "type": "boolean",
+      "value": false
+     },
+     "by": "nour",
+     "method": "observed",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 10600,
+     "recorded_ms": 35100,
+     "interpreted_ms": 35130,
+     "confidence_permille": null
+    },
+    {
+     "id": "k07",
+     "subject": "sig-a1",
+     "relation": "clear",
+     "value": {
+      "type": "boolean",
+      "value": false
+     },
+     "by": "nour",
+     "method": "inferred",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": null,
+     "recorded_ms": 29100,
+     "interpreted_ms": 29130,
+     "confidence_permille": null
+    },
+    {
+     "id": "k08",
+     "subject": "sig-a1",
+     "relation": "clear",
+     "value": {
+      "type": "boolean",
+      "value": false
+     },
+     "by": "nour",
+     "method": "reported",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 3300,
+     "recorded_ms": 26200,
+     "interpreted_ms": 26230,
+     "confidence_permille": 750
+    },
+    {
+     "id": "k09",
+     "subject": "sig-al",
+     "relation": "aspect",
+     "value": {
+      "type": "text",
+      "value": "green"
+     },
+     "by": "nour",
+     "method": "inferred",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 5500,
+     "recorded_ms": 38200,
+     "interpreted_ms": 38220,
+     "confidence_permille": 0
+    },
+    {
+     "id": "k10",
+     "subject": "sig-al",
+     "relation": "clear",
+     "value": {
+      "type": "boolean",
+      "value": true
+     },
+     "by": "nour",
+     "method": "observed",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 12200,
+     "recorded_ms": 30500,
+     "interpreted_ms": 30530,
+     "confidence_permille": 700
+    }
+   ],
+   "entity_kinds": {
+    "noor": "agent",
+    "nour": "agent",
+    "sig-1a": "signal",
+    "sig-a1": "signal",
+    "sig-al": "signal"
+   },
+   "relation_kinds": {
+    "aspect": [
+     "signal",
+     "text"
+    ],
+    "clear": [
+     "signal",
+     "boolean"
+    ]
+   },
+   "questions": [
+    {
+     "id": "c1",
+     "task": "comprehension",
+     "prompt": "Return the ids of assertions made by noor with method observed, in lexical order. Return an array.",
+     "expected": [
+      "k01"
+     ]
+    },
+    {
+     "id": "c2",
+     "task": "comprehension",
+     "prompt": "Which subjects have two or more different values asserted for relation clear? Return an array of entity ids in lexical order.",
+     "expected": [
+      "sig-al"
+     ]
+    },
+    {
+     "id": "a1",
+     "task": "application",
+     "prompt": "For sig-al and relation clear, use only assertions with a known event time. Return the value of the one with the latest event time.",
+     "expected": true
+    },
+    {
+     "id": "a2",
+     "task": "application",
+     "prompt": "Return the ids of assertions that have a known event time and a known confidence of at least 700 permille, ordered by event time, earliest first. Return an array.",
+     "expected": [
+      "k08",
+      "k03",
+      "k10",
+      "k01"
+     ]
+    },
+    {
+     "id": "a3",
+     "task": "application",
+     "prompt": "Take the assertions by nour about sig-al and relation aspect. Return the value of the one recorded last.",
+     "expected": "green"
+    }
+   ]
+  },
+  {
+   "id": "cold-store",
+   "source_sha256": "c57265ef7c971738b7e5d80317a8dbefbb3d53fdd7ab3aff5db57f8cb6e17b81",
+   "facts": [
+    {
+     "id": "k01",
+     "subject": "fz-30",
+     "relation": "sealed",
+     "value": {
+      "type": "boolean",
+      "value": true
+     },
+     "by": "pell",
+     "method": "observed",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 13100,
+     "recorded_ms": 29000,
+     "interpreted_ms": 29020,
+     "confidence_permille": 0
+    },
+    {
+     "id": "k02",
+     "subject": "fz-30",
+     "relation": "sealed",
+     "value": {
+      "type": "boolean",
+      "value": false
+     },
+     "by": "sensor-x",
+     "method": "observed",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 8000,
+     "recorded_ms": 26700,
+     "interpreted_ms": 26710,
+     "confidence_permille": 1000
+    },
+    {
+     "id": "k03",
+     "subject": "fz-03",
+     "relation": "celsius",
+     "value": {
+      "type": "integer",
+      "value": 18
+     },
+     "by": "sensor-x",
+     "method": "inferred",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 11500,
+     "recorded_ms": 24800,
+     "interpreted_ms": 24810,
+     "confidence_permille": 750
+    },
+    {
+     "id": "k04",
+     "subject": "fz-03",
+     "relation": "celsius",
+     "value": {
+      "type": "integer",
+      "value": -8
+     },
+     "by": "sensor-x",
+     "method": "observed",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 10200,
+     "recorded_ms": 24850,
+     "interpreted_ms": 24860,
+     "confidence_permille": 900
+    },
+    {
+     "id": "k05",
+     "subject": "fz-03",
+     "relation": "celsius",
+     "value": {
+      "type": "integer",
+      "value": -8
+     },
+     "by": "pell",
+     "method": "reported",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": null,
+     "recorded_ms": 22900,
+     "interpreted_ms": 22910,
+     "confidence_permille": 1000
+    },
+    {
+     "id": "k06",
+     "subject": "fz-03",
+     "relation": "celsius",
+     "value": {
+      "type": "integer",
+      "value": -18
+     },
+     "by": "pell",
+     "method": "observed",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 4300,
+     "recorded_ms": 38200,
+     "interpreted_ms": 38210,
+     "confidence_permille": 750
+    },
+    {
+     "id": "k07",
+     "subject": "fz-33",
+     "relation": "sealed",
+     "value": {
+      "type": "boolean",
+      "value": false
+     },
+     "by": "sensor-x",
+     "method": "observed",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 18800,
+     "recorded_ms": 27300,
+     "interpreted_ms": 27320,
+     "confidence_permille": 750
+    },
+    {
+     "id": "k08",
+     "subject": "fz-30",
+     "relation": "celsius",
+     "value": {
+      "type": "integer",
+      "value": -8
+     },
+     "by": "sensor-x",
+     "method": "observed",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 1100,
+     "recorded_ms": 29200,
+     "interpreted_ms": 29230,
+     "confidence_permille": null
+    },
+    {
+     "id": "k09",
+     "subject": "fz-03",
+     "relation": "sealed",
+     "value": {
+      "type": "boolean",
+      "value": true
+     },
+     "by": "pela",
+     "method": "observed",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 13500,
+     "recorded_ms": 38800,
+     "interpreted_ms": 38830,
+     "confidence_permille": 0
+    },
+    {
+     "id": "k10",
+     "subject": "fz-03",
+     "relation": "sealed",
+     "value": {
+      "type": "boolean",
+      "value": false
+     },
+     "by": "sensor-x",
+     "method": "observed",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 17800,
+     "recorded_ms": 22600,
+     "interpreted_ms": 22630,
+     "confidence_permille": 700
+    },
+    {
+     "id": "k11",
+     "subject": "fz-33",
+     "relation": "sealed",
+     "value": {
+      "type": "boolean",
+      "value": true
+     },
+     "by": "pela",
+     "method": "inferred",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 17000,
+     "recorded_ms": 39000,
+     "interpreted_ms": 39020,
+     "confidence_permille": 750
+    }
+   ],
+   "entity_kinds": {
+    "fz-03": "freezer",
+    "fz-30": "freezer",
+    "fz-33": "freezer",
+    "pela": "agent",
+    "pell": "agent",
+    "sensor-x": "agent"
+   },
+   "relation_kinds": {
+    "celsius": [
+     "freezer",
+     "integer"
+    ],
+    "sealed": [
+     "freezer",
+     "boolean"
+    ]
+   },
+   "questions": [
+    {
+     "id": "c1",
+     "task": "comprehension",
+     "prompt": "Return the ids of assertions made by pell with method observed, in lexical order. Return an array.",
+     "expected": [
+      "k01",
+      "k06"
+     ]
+    },
+    {
+     "id": "c2",
+     "task": "comprehension",
+     "prompt": "Which subjects have two or more different values asserted for relation sealed? Return an array of entity ids in lexical order.",
+     "expected": [
+      "fz-03",
+      "fz-30",
+      "fz-33"
+     ]
+    },
+    {
+     "id": "a1",
+     "task": "application",
+     "prompt": "For fz-30 and relation sealed, use only assertions with a known event time. Return the value of the one with the latest event time.",
+     "expected": true
+    },
+    {
+     "id": "a2",
+     "task": "application",
+     "prompt": "Return the ids of assertions that have a known event time and a known confidence of at least 700 permille, ordered by event time, earliest first. Return an array.",
+     "expected": [
+      "k06",
+      "k02",
+      "k04",
+      "k03",
+      "k11",
+      "k10",
+      "k07"
+     ]
+    },
+    {
+     "id": "a3",
+     "task": "application",
+     "prompt": "Take the assertions by sensor-x about fz-03 and relation celsius. Return the value of the one recorded last.",
+     "expected": -8
+    }
+   ]
+  },
+  {
+   "id": "build-farm",
+   "source_sha256": "0b3d46afcb63ab71834979c1caae1c232d1da62bec10febdb9e2dff6d64ab6e5",
+   "facts": [
+    {
+     "id": "k01",
+     "subject": "run-ab",
+     "relation": "queue",
+     "value": {
+      "type": "integer",
+      "value": 1
+     },
+     "by": "quinn",
+     "method": "observed",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 11700,
+     "recorded_ms": 33600,
+     "interpreted_ms": 33620,
+     "confidence_permille": 1000
+    },
+    {
+     "id": "k02",
+     "subject": "run-ab",
+     "relation": "queue",
+     "value": {
+      "type": "integer",
+      "value": 100
+     },
+     "by": "quin",
+     "method": "observed",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 15100,
+     "recorded_ms": 22700,
+     "interpreted_ms": 22720,
+     "confidence_permille": 900
+    },
+    {
+     "id": "k03",
+     "subject": "run-aab",
+     "relation": "phase",
+     "value": {
+      "type": "text",
+      "value": "idle"
+     },
+     "by": "quin",
+     "method": "observed",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 10600,
+     "recorded_ms": 21700,
+     "interpreted_ms": 21730,
+     "confidence_permille": 750
+    },
+    {
+     "id": "k04",
+     "subject": "run-aab",
+     "relation": "phase",
+     "value": {
+      "type": "text",
+      "value": "draining"
+     },
+     "by": "quin",
+     "method": "observed",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 11600,
+     "recorded_ms": 21750,
+     "interpreted_ms": 21760,
+     "confidence_permille": 750
+    },
+    {
+     "id": "k05",
+     "subject": "run-ba",
+     "relation": "queue",
+     "value": {
+      "type": "integer",
+      "value": 1
+     },
+     "by": "quin",
+     "method": "inferred",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": null,
+     "recorded_ms": 34600,
+     "interpreted_ms": 34630,
+     "confidence_permille": 900
+    },
+    {
+     "id": "k06",
+     "subject": "run-abb",
+     "relation": "queue",
+     "value": {
+      "type": "integer",
+      "value": 1
+     },
+     "by": "quinn",
+     "method": "inferred",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 9000,
+     "recorded_ms": 36700,
+     "interpreted_ms": 36730,
+     "confidence_permille": 700
+    },
+    {
+     "id": "k07",
+     "subject": "run-aab",
+     "relation": "queue",
+     "value": {
+      "type": "integer",
+      "value": 100
+     },
+     "by": "quinn",
+     "method": "observed",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 6600,
+     "recorded_ms": 37400,
+     "interpreted_ms": 37410,
+     "confidence_permille": null
+    },
+    {
+     "id": "k08",
+     "subject": "run-ab",
+     "relation": "queue",
+     "value": {
+      "type": "integer",
+      "value": 1
+     },
+     "by": "quinn",
+     "method": "reported",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 18100,
+     "recorded_ms": 21500,
+     "interpreted_ms": 21530,
+     "confidence_permille": 100
+    },
+    {
+     "id": "k09",
+     "subject": "run-aab",
+     "relation": "queue",
+     "value": {
+      "type": "integer",
+      "value": 1
+     },
+     "by": "quin",
+     "method": "observed",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 11200,
+     "recorded_ms": 21400,
+     "interpreted_ms": 21430,
+     "confidence_permille": 700
+    },
+    {
+     "id": "k10",
+     "subject": "run-abb",
+     "relation": "queue",
+     "value": {
+      "type": "integer",
+      "value": 0
+     },
+     "by": "quin",
+     "method": "observed",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 2200,
+     "recorded_ms": 39000,
+     "interpreted_ms": 39020,
+     "confidence_permille": 0
+    },
+    {
+     "id": "k11",
+     "subject": "run-aab",
+     "relation": "phase",
+     "value": {
+      "type": "text",
+      "value": "draining"
+     },
+     "by": "quin",
+     "method": "reported",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": null,
+     "recorded_ms": 20800,
+     "interpreted_ms": 20820,
+     "confidence_permille": 450
+    },
+    {
+     "id": "k12",
+     "subject": "run-abb",
+     "relation": "queue",
+     "value": {
+      "type": "integer",
+      "value": 1
+     },
+     "by": "quinn",
+     "method": "inferred",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 15200,
+     "recorded_ms": 29400,
+     "interpreted_ms": 29410,
+     "confidence_permille": 450
+    }
+   ],
+   "entity_kinds": {
+    "quin": "agent",
+    "quinn": "agent",
+    "run-aab": "runner",
+    "run-ab": "runner",
+    "run-abb": "runner",
+    "run-ba": "runner"
+   },
+   "relation_kinds": {
+    "phase": [
+     "runner",
+     "text"
+    ],
+    "queue": [
+     "runner",
+     "integer"
+    ]
+   },
+   "questions": [
+    {
+     "id": "c1",
+     "task": "comprehension",
+     "prompt": "Return the ids of assertions made by quinn with method observed, in lexical order. Return an array.",
+     "expected": [
+      "k01",
+      "k07"
+     ]
+    },
+    {
+     "id": "c2",
+     "task": "comprehension",
+     "prompt": "Which subjects have two or more different values asserted for relation queue? Return an array of entity ids in lexical order.",
+     "expected": [
+      "run-aab",
+      "run-ab",
+      "run-abb"
+     ]
+    },
+    {
+     "id": "a1",
+     "task": "application",
+     "prompt": "For run-ab and relation queue, use only assertions with a known event time. Return the value of the one with the latest event time.",
+     "expected": 1
+    },
+    {
+     "id": "a2",
+     "task": "application",
+     "prompt": "Return the ids of assertions that have a known event time and a known confidence of at least 700 permille, ordered by event time, earliest first. Return an array.",
+     "expected": [
+      "k06",
+      "k03",
+      "k09",
+      "k04",
+      "k01",
+      "k02"
+     ]
+    },
+    {
+     "id": "a3",
+     "task": "application",
+     "prompt": "Take the assertions by quin about run-aab and relation phase. Return the value of the one recorded last.",
+     "expected": "draining"
+    }
+   ]
+  },
+  {
+   "id": "seed-bank",
+   "source_sha256": "ddc189017414c8df06f996942140e885d9b8395badb1049fcf924dc1cff34ef0",
+   "facts": [
+    {
+     "id": "k01",
+     "subject": "tray-6",
+     "relation": "count",
+     "value": {
+      "type": "integer",
+      "value": 6
+     },
+     "by": "rudi",
+     "method": "observed",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 12200,
+     "recorded_ms": 22500,
+     "interpreted_ms": 22530,
+     "confidence_permille": 750
+    },
+    {
+     "id": "k02",
+     "subject": "tray-6",
+     "relation": "count",
+     "value": {
+      "type": "integer",
+      "value": 9
+     },
+     "by": "camera",
+     "method": "observed",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 14000,
+     "recorded_ms": 26900,
+     "interpreted_ms": 26930,
+     "confidence_permille": 100
+    },
+    {
+     "id": "k03",
+     "subject": "tray-69",
+     "relation": "count",
+     "value": {
+      "type": "integer",
+      "value": 0
+     },
+     "by": "ruth",
+     "method": "inferred",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 3300,
+     "recorded_ms": 22200,
+     "interpreted_ms": 22210,
+     "confidence_permille": 750
+    },
+    {
+     "id": "k04",
+     "subject": "tray-69",
+     "relation": "count",
+     "value": {
+      "type": "integer",
+      "value": 9
+     },
+     "by": "ruth",
+     "method": "inferred",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 1200,
+     "recorded_ms": 22250,
+     "interpreted_ms": 22270,
+     "confidence_permille": null
+    },
+    {
+     "id": "k05",
+     "subject": "tray-9",
+     "relation": "count",
+     "value": {
+      "type": "integer",
+      "value": 9
+     },
+     "by": "rudi",
+     "method": "inferred",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 11800,
+     "recorded_ms": 30400,
+     "interpreted_ms": 30410,
+     "confidence_permille": 0
+    },
+    {
+     "id": "k06",
+     "subject": "tray-66",
+     "relation": "count",
+     "value": {
+      "type": "integer",
+      "value": 96
+     },
+     "by": "camera",
+     "method": "inferred",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": null,
+     "recorded_ms": 36000,
+     "interpreted_ms": 36030,
+     "confidence_permille": 750
+    },
+    {
+     "id": "k07",
+     "subject": "tray-9",
+     "relation": "count",
+     "value": {
+      "type": "integer",
+      "value": 6
+     },
+     "by": "rudi",
+     "method": "reported",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": null,
+     "recorded_ms": 20200,
+     "interpreted_ms": 20220,
+     "confidence_permille": 750
+    },
+    {
+     "id": "k08",
+     "subject": "tray-9",
+     "relation": "count",
+     "value": {
+      "type": "integer",
+      "value": 9
+     },
+     "by": "camera",
+     "method": "observed",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 5100,
+     "recorded_ms": 23000,
+     "interpreted_ms": 23010,
+     "confidence_permille": 100
+    },
+    {
+     "id": "k09",
+     "subject": "tray-6",
+     "relation": "shelf",
+     "value": {
+      "type": "text",
+      "value": "north bay"
+     },
+     "by": "ruth",
+     "method": "observed",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 15200,
+     "recorded_ms": 31200,
+     "interpreted_ms": 31220,
+     "confidence_permille": 900
+    },
+    {
+     "id": "k10",
+     "subject": "tray-66",
+     "relation": "count",
+     "value": {
+      "type": "integer",
+      "value": 6
+     },
+     "by": "ruth",
+     "method": "reported",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 17900,
+     "recorded_ms": 37100,
+     "interpreted_ms": 37110,
+     "confidence_permille": 450
+    },
+    {
+     "id": "k11",
+     "subject": "tray-66",
+     "relation": "count",
+     "value": {
+      "type": "integer",
+      "value": 96
+     },
+     "by": "rudi",
+     "method": "observed",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 11400,
+     "recorded_ms": 29600,
+     "interpreted_ms": 29620,
+     "confidence_permille": 900
+    },
+    {
+     "id": "k12",
+     "subject": "tray-69",
+     "relation": "count",
+     "value": {
+      "type": "integer",
+      "value": 96
+     },
+     "by": "ruth",
+     "method": "observed",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 14600,
+     "recorded_ms": 34400,
+     "interpreted_ms": 34410,
+     "confidence_permille": 450
+    },
+    {
+     "id": "k13",
+     "subject": "tray-6",
+     "relation": "shelf",
+     "value": {
+      "type": "text",
+      "value": "north bay 2"
+     },
+     "by": "camera",
+     "method": "reported",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 5800,
+     "recorded_ms": 26700,
+     "interpreted_ms": 26710,
+     "confidence_permille": 700
+    }
+   ],
+   "entity_kinds": {
+    "camera": "agent",
+    "rudi": "agent",
+    "ruth": "agent",
+    "tray-6": "tray",
+    "tray-66": "tray",
+    "tray-69": "tray",
+    "tray-9": "tray"
+   },
+   "relation_kinds": {
+    "count": [
+     "tray",
+     "integer"
+    ],
+    "shelf": [
+     "tray",
+     "text"
+    ]
+   },
+   "questions": [
+    {
+     "id": "c1",
+     "task": "comprehension",
+     "prompt": "Return the ids of assertions made by rudi with method observed, in lexical order. Return an array.",
+     "expected": [
+      "k01",
+      "k11"
+     ]
+    },
+    {
+     "id": "c2",
+     "task": "comprehension",
+     "prompt": "Which subjects have two or more different values asserted for relation count? Return an array of entity ids in lexical order.",
+     "expected": [
+      "tray-6",
+      "tray-66",
+      "tray-69",
+      "tray-9"
+     ]
+    },
+    {
+     "id": "a1",
+     "task": "application",
+     "prompt": "For tray-6 and relation count, use only assertions with a known event time. Return the value of the one with the latest event time.",
+     "expected": 9
+    },
+    {
+     "id": "a2",
+     "task": "application",
+     "prompt": "Return the ids of assertions that have a known event time and a known confidence of at least 700 permille, ordered by event time, earliest first. Return an array.",
+     "expected": [
+      "k03",
+      "k13",
+      "k11",
+      "k01",
+      "k09"
+     ]
+    },
+    {
+     "id": "a3",
+     "task": "application",
+     "prompt": "Take the assertions by ruth about tray-69 and relation count. Return the value of the one recorded last.",
+     "expected": 96
+    }
+   ]
+  },
+  {
+   "id": "harbour-berths",
+   "source_sha256": "a22194f872fde62ea80d1f2178249421cbdd2c956d3e2662cd6645dd5014c09e",
+   "facts": [
+    {
+     "id": "k01",
+     "subject": "mv-orla",
+     "relation": "moored",
+     "value": {
+      "type": "boolean",
+      "value": false
+     },
+     "by": "tomas",
+     "method": "observed",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 14800,
+     "recorded_ms": 37100,
+     "interpreted_ms": 37110,
+     "confidence_permille": null
+    },
+    {
+     "id": "k02",
+     "subject": "mv-orla",
+     "relation": "moored",
+     "value": {
+      "type": "boolean",
+      "value": true
+     },
+     "by": "tomos",
+     "method": "reported",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 6500,
+     "recorded_ms": 29200,
+     "interpreted_ms": 29230,
+     "confidence_permille": 1000
+    },
+    {
+     "id": "k03",
+     "subject": "mv-orlo",
+     "relation": "berth",
+     "value": {
+      "type": "entity",
+      "value": "berth-14"
+     },
+     "by": "tomas",
+     "method": "inferred",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 7000,
+     "recorded_ms": 21200,
+     "interpreted_ms": 21230,
+     "confidence_permille": null
+    },
+    {
+     "id": "k04",
+     "subject": "mv-orlo",
+     "relation": "berth",
+     "value": {
+      "type": "entity",
+      "value": "berth-41"
+     },
+     "by": "tomas",
+     "method": "reported",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 7700,
+     "recorded_ms": 21250,
+     "interpreted_ms": 21270,
+     "confidence_permille": 1000
+    },
+    {
+     "id": "k05",
+     "subject": "mv-olra",
+     "relation": "berth",
+     "value": {
+      "type": "entity",
+      "value": "berth-41"
+     },
+     "by": "tomas",
+     "method": "reported",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 16400,
+     "recorded_ms": 34200,
+     "interpreted_ms": 34230,
+     "confidence_permille": null
+    },
+    {
+     "id": "k06",
+     "subject": "mv-olra",
+     "relation": "berth",
+     "value": {
+      "type": "entity",
+      "value": "berth-41"
+     },
+     "by": "tomas",
+     "method": "inferred",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 13700,
+     "recorded_ms": 26300,
+     "interpreted_ms": 26320,
+     "confidence_permille": null
+    },
+    {
+     "id": "k07",
+     "subject": "mv-olra",
+     "relation": "moored",
+     "value": {
+      "type": "boolean",
+      "value": true
+     },
+     "by": "tomas",
+     "method": "observed",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 7100,
+     "recorded_ms": 38200,
+     "interpreted_ms": 38210,
+     "confidence_permille": 0
+    },
+    {
+     "id": "k08",
+     "subject": "mv-orla",
+     "relation": "moored",
+     "value": {
+      "type": "boolean",
+      "value": true
+     },
+     "by": "tomas",
+     "method": "inferred",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 6400,
+     "recorded_ms": 31900,
+     "interpreted_ms": 31930,
+     "confidence_permille": null
+    },
+    {
+     "id": "k09",
+     "subject": "mv-orlo",
+     "relation": "moored",
+     "value": {
+      "type": "boolean",
+      "value": false
+     },
+     "by": "tomos",
+     "method": "observed",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 8100,
+     "recorded_ms": 22700,
+     "interpreted_ms": 22730,
+     "confidence_permille": 700
+    },
+    {
+     "id": "k10",
+     "subject": "mv-olra",
+     "relation": "moored",
+     "value": {
+      "type": "boolean",
+      "value": false
+     },
+     "by": "tomas",
+     "method": "observed",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 3800,
+     "recorded_ms": 30600,
+     "interpreted_ms": 30630,
+     "confidence_permille": null
+    },
+    {
+     "id": "k11",
+     "subject": "mv-olra",
+     "relation": "moored",
+     "value": {
+      "type": "boolean",
+      "value": false
+     },
+     "by": "tomos",
+     "method": "inferred",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 2500,
+     "recorded_ms": 23900,
+     "interpreted_ms": 23920,
+     "confidence_permille": 700
+    },
+    {
+     "id": "k12",
+     "subject": "mv-olra",
+     "relation": "berth",
+     "value": {
+      "type": "entity",
+      "value": "berth-4"
+     },
+     "by": "tomos",
+     "method": "reported",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 13000,
+     "recorded_ms": 23100,
+     "interpreted_ms": 23110,
+     "confidence_permille": null
+    },
+    {
+     "id": "k13",
+     "subject": "mv-orla",
+     "relation": "moored",
+     "value": {
+      "type": "boolean",
+      "value": false
+     },
+     "by": "tomos",
+     "method": "reported",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 4500,
+     "recorded_ms": 25200,
+     "interpreted_ms": 25220,
+     "confidence_permille": 1000
+    },
+    {
+     "id": "k14",
+     "subject": "mv-orlo",
+     "relation": "moored",
+     "value": {
+      "type": "boolean",
+      "value": false
+     },
+     "by": "tomos",
+     "method": "observed",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 6200,
+     "recorded_ms": 29100,
+     "interpreted_ms": 29130,
+     "confidence_permille": 900
+    }
+   ],
+   "entity_kinds": {
+    "berth-14": "berth",
+    "berth-4": "berth",
+    "berth-41": "berth",
+    "mv-olra": "vessel",
+    "mv-ora": "vessel",
+    "mv-orla": "vessel",
+    "mv-orlo": "vessel",
+    "tomas": "agent",
+    "tomos": "agent"
+   },
+   "relation_kinds": {
+    "berth": [
+     "vessel",
+     "berth"
+    ],
+    "moored": [
+     "vessel",
+     "boolean"
+    ]
+   },
+   "questions": [
+    {
+     "id": "c1",
+     "task": "comprehension",
+     "prompt": "Return the ids of assertions made by tomas with method observed, in lexical order. Return an array.",
+     "expected": [
+      "k01",
+      "k07",
+      "k10"
+     ]
+    },
+    {
+     "id": "c2",
+     "task": "comprehension",
+     "prompt": "Which subjects have two or more different values asserted for relation moored? Return an array of entity ids in lexical order.",
+     "expected": [
+      "mv-olra",
+      "mv-orla"
+     ]
+    },
+    {
+     "id": "a1",
+     "task": "application",
+     "prompt": "For mv-orla and relation moored, use only assertions with a known event time. Return the value of the one with the latest event time.",
+     "expected": false
+    },
+    {
+     "id": "a2",
+     "task": "application",
+     "prompt": "Return the ids of assertions that have a known event time and a known confidence of at least 700 permille, ordered by event time, earliest first. Return an array.",
+     "expected": [
+      "k11",
+      "k13",
+      "k14",
+      "k02",
+      "k04",
+      "k09"
+     ]
+    },
+    {
+     "id": "a3",
+     "task": "application",
+     "prompt": "Take the assertions by tomas about mv-orlo and relation berth. Return the value of the one recorded last.",
+     "expected": "berth-41"
+    }
+   ]
+  },
+  {
+   "id": "grid-feeders",
+   "source_sha256": "f1677af1d92c5ca0578f9e3dec6fdac9363049a71477eff16a360c6c3211cb57",
+   "facts": [
+    {
+     "id": "k01",
+     "subject": "fdr-10",
+     "relation": "live",
+     "value": {
+      "type": "boolean",
+      "value": true
+     },
+     "by": "umi",
+     "method": "observed",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 10700,
+     "recorded_ms": 37300,
+     "interpreted_ms": 37320,
+     "confidence_permille": null
+    },
+    {
+     "id": "k02",
+     "subject": "fdr-10",
+     "relation": "live",
+     "value": {
+      "type": "boolean",
+      "value": false
+     },
+     "by": "meter",
+     "method": "reported",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 12800,
+     "recorded_ms": 24000,
+     "interpreted_ms": 24030,
+     "confidence_permille": null
+    },
+    {
+     "id": "k03",
+     "subject": "fdr-110",
+     "relation": "live",
+     "value": {
+      "type": "boolean",
+      "value": false
+     },
+     "by": "meter",
+     "method": "observed",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 16900,
+     "recorded_ms": 38700,
+     "interpreted_ms": 38730,
+     "confidence_permille": 1000
+    },
+    {
+     "id": "k04",
+     "subject": "fdr-110",
+     "relation": "live",
+     "value": {
+      "type": "boolean",
+      "value": true
+     },
+     "by": "meter",
+     "method": "reported",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 17800,
+     "recorded_ms": 38750,
+     "interpreted_ms": 38770,
+     "confidence_permille": 450
+    },
+    {
+     "id": "k05",
+     "subject": "fdr-101",
+     "relation": "live",
+     "value": {
+      "type": "boolean",
+      "value": false
+     },
+     "by": "meter",
+     "method": "inferred",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 7300,
+     "recorded_ms": 25900,
+     "interpreted_ms": 25910,
+     "confidence_permille": 750
+    },
+    {
+     "id": "k06",
+     "subject": "fdr-110",
+     "relation": "live",
+     "value": {
+      "type": "boolean",
+      "value": true
+     },
+     "by": "uma",
+     "method": "observed",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 8300,
+     "recorded_ms": 34600,
+     "interpreted_ms": 34610,
+     "confidence_permille": 700
+    },
+    {
+     "id": "k07",
+     "subject": "fdr-101",
+     "relation": "load",
+     "value": {
+      "type": "integer",
+      "value": -5
+     },
+     "by": "umi",
+     "method": "observed",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 15300,
+     "recorded_ms": 20000,
+     "interpreted_ms": 20020,
+     "confidence_permille": 100
+    },
+    {
+     "id": "k08",
+     "subject": "fdr-110",
+     "relation": "live",
+     "value": {
+      "type": "boolean",
+      "value": true
+     },
+     "by": "uma",
+     "method": "observed",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 10000,
+     "recorded_ms": 22900,
+     "interpreted_ms": 22930,
+     "confidence_permille": 700
+    },
+    {
+     "id": "k09",
+     "subject": "fdr-101",
+     "relation": "live",
+     "value": {
+      "type": "boolean",
+      "value": true
+     },
+     "by": "meter",
+     "method": "observed",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 3600,
+     "recorded_ms": 33300,
+     "interpreted_ms": 33330,
+     "confidence_permille": 900
+    },
+    {
+     "id": "k10",
+     "subject": "fdr-101",
+     "relation": "live",
+     "value": {
+      "type": "boolean",
+      "value": false
+     },
+     "by": "uma",
+     "method": "reported",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 5400,
+     "recorded_ms": 35400,
+     "interpreted_ms": 35430,
+     "confidence_permille": 900
+    },
+    {
+     "id": "k11",
+     "subject": "fdr-110",
+     "relation": "live",
+     "value": {
+      "type": "boolean",
+      "value": true
+     },
+     "by": "uma",
+     "method": "reported",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 4000,
+     "recorded_ms": 20800,
+     "interpreted_ms": 20830,
+     "confidence_permille": 750
+    },
+    {
+     "id": "k12",
+     "subject": "fdr-101",
+     "relation": "live",
+     "value": {
+      "type": "boolean",
+      "value": false
+     },
+     "by": "uma",
+     "method": "reported",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 16500,
+     "recorded_ms": 39400,
+     "interpreted_ms": 39410,
+     "confidence_permille": 450
+    },
+    {
+     "id": "k13",
+     "subject": "fdr-110",
+     "relation": "live",
+     "value": {
+      "type": "boolean",
+      "value": false
+     },
+     "by": "umi",
+     "method": "reported",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": null,
+     "recorded_ms": 36400,
+     "interpreted_ms": 36430,
+     "confidence_permille": 450
+    },
+    {
+     "id": "k14",
+     "subject": "fdr-110",
+     "relation": "live",
+     "value": {
+      "type": "boolean",
+      "value": true
+     },
+     "by": "umi",
+     "method": "observed",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 16300,
+     "recorded_ms": 38400,
+     "interpreted_ms": 38430,
+     "confidence_permille": 450
+    },
+    {
+     "id": "k15",
+     "subject": "fdr-101",
+     "relation": "live",
+     "value": {
+      "type": "boolean",
+      "value": true
+     },
+     "by": "uma",
+     "method": "observed",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": null,
+     "recorded_ms": 37600,
+     "interpreted_ms": 37630,
+     "confidence_permille": null
+    }
+   ],
+   "entity_kinds": {
+    "fdr-011": "feeder",
+    "fdr-10": "feeder",
+    "fdr-101": "feeder",
+    "fdr-110": "feeder",
+    "meter": "agent",
+    "uma": "agent",
+    "umi": "agent"
+   },
+   "relation_kinds": {
+    "live": [
+     "feeder",
+     "boolean"
+    ],
+    "load": [
+     "feeder",
+     "integer"
+    ]
+   },
+   "questions": [
+    {
+     "id": "c1",
+     "task": "comprehension",
+     "prompt": "Return the ids of assertions made by umi with method observed, in lexical order. Return an array.",
+     "expected": [
+      "k01",
+      "k07",
+      "k14"
+     ]
+    },
+    {
+     "id": "c2",
+     "task": "comprehension",
+     "prompt": "Which subjects have two or more different values asserted for relation live? Return an array of entity ids in lexical order.",
+     "expected": [
+      "fdr-10",
+      "fdr-101",
+      "fdr-110"
+     ]
+    },
+    {
+     "id": "a1",
+     "task": "application",
+     "prompt": "For fdr-10 and relation live, use only assertions with a known event time. Return the value of the one with the latest event time.",
+     "expected": false
+    },
+    {
+     "id": "a2",
+     "task": "application",
+     "prompt": "Return the ids of assertions that have a known event time and a known confidence of at least 700 permille, ordered by event time, earliest first. Return an array.",
+     "expected": [
+      "k09",
+      "k11",
+      "k10",
+      "k05",
+      "k06",
+      "k08",
+      "k03"
+     ]
+    },
+    {
+     "id": "a3",
+     "task": "application",
+     "prompt": "Take the assertions by meter about fdr-110 and relation live. Return the value of the one recorded last.",
+     "expected": true
+    }
+   ]
+  },
+  {
+   "id": "archive-boxes",
+   "source_sha256": "6e2045f586b5e3e9b4323e8b4b9d6b48e211107c4d052945ab046bc6cdfe0c35",
+   "facts": [
+    {
+     "id": "k01",
+     "subject": "box-ql",
+     "relation": "label",
+     "value": {
+      "type": "text",
+      "value": "final"
+     },
+     "by": "vera",
+     "method": "observed",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 3200,
+     "recorded_ms": 35800,
+     "interpreted_ms": 35830,
+     "confidence_permille": null
+    },
+    {
+     "id": "k02",
+     "subject": "box-ql",
+     "relation": "label",
+     "value": {
+      "type": "text",
+      "value": "not final"
+     },
+     "by": "vero",
+     "method": "inferred",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 2900,
+     "recorded_ms": 22000,
+     "interpreted_ms": 22020,
+     "confidence_permille": 750
+    },
+    {
+     "id": "k03",
+     "subject": "box-ql",
+     "relation": "pages",
+     "value": {
+      "type": "integer",
+      "value": 11
+     },
+     "by": "veda",
+     "method": "observed",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 13700,
+     "recorded_ms": 36700,
+     "interpreted_ms": 36710,
+     "confidence_permille": 450
+    },
+    {
+     "id": "k04",
+     "subject": "box-ql",
+     "relation": "pages",
+     "value": {
+      "type": "integer",
+      "value": 111
+     },
+     "by": "veda",
+     "method": "observed",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 11100,
+     "recorded_ms": 36750,
+     "interpreted_ms": 36780,
+     "confidence_permille": 900
+    },
+    {
+     "id": "k05",
+     "subject": "box-q1",
+     "relation": "pages",
+     "value": {
+      "type": "integer",
+      "value": 11
+     },
+     "by": "vero",
+     "method": "inferred",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 6800,
+     "recorded_ms": 32800,
+     "interpreted_ms": 32820,
+     "confidence_permille": 900
+    },
+    {
+     "id": "k06",
+     "subject": "box-qq",
+     "relation": "pages",
+     "value": {
+      "type": "integer",
+      "value": 11
+     },
+     "by": "veda",
+     "method": "observed",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 6900,
+     "recorded_ms": 29100,
+     "interpreted_ms": 29130,
+     "confidence_permille": 1000
+    },
+    {
+     "id": "k07",
+     "subject": "box-qq",
+     "relation": "pages",
+     "value": {
+      "type": "integer",
+      "value": 1
+     },
+     "by": "veda",
+     "method": "inferred",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 8600,
+     "recorded_ms": 24500,
+     "interpreted_ms": 24520,
+     "confidence_permille": 700
+    },
+    {
+     "id": "k08",
+     "subject": "box-qq",
+     "relation": "label",
+     "value": {
+      "type": "text",
+      "value": "final draft"
+     },
+     "by": "vera",
+     "method": "inferred",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": null,
+     "recorded_ms": 29000,
+     "interpreted_ms": 29030,
+     "confidence_permille": null
+    },
+    {
+     "id": "k09",
+     "subject": "box-ql",
+     "relation": "pages",
+     "value": {
+      "type": "integer",
+      "value": 11
+     },
+     "by": "vero",
+     "method": "inferred",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 1000,
+     "recorded_ms": 25100,
+     "interpreted_ms": 25110,
+     "confidence_permille": null
+    },
+    {
+     "id": "k10",
+     "subject": "box-ql",
+     "relation": "label",
+     "value": {
+      "type": "text",
+      "value": "final draft"
+     },
+     "by": "vero",
+     "method": "reported",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": null,
+     "recorded_ms": 21900,
+     "interpreted_ms": 21920,
+     "confidence_permille": 1000
+    },
+    {
+     "id": "k11",
+     "subject": "box-q1",
+     "relation": "label",
+     "value": {
+      "type": "text",
+      "value": "final draft"
+     },
+     "by": "veda",
+     "method": "inferred",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 4300,
+     "recorded_ms": 35200,
+     "interpreted_ms": 35230,
+     "confidence_permille": 100
+    },
+    {
+     "id": "k12",
+     "subject": "box-qq",
+     "relation": "pages",
+     "value": {
+      "type": "integer",
+      "value": 11
+     },
+     "by": "vera",
+     "method": "observed",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 16900,
+     "recorded_ms": 30700,
+     "interpreted_ms": 30720,
+     "confidence_permille": null
+    },
+    {
+     "id": "k13",
+     "subject": "box-ql",
+     "relation": "label",
+     "value": {
+      "type": "text",
+      "value": "final draft"
+     },
+     "by": "vera",
+     "method": "observed",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 13500,
+     "recorded_ms": 21400,
+     "interpreted_ms": 21420,
+     "confidence_permille": 100
+    },
+    {
+     "id": "k14",
+     "subject": "box-ql",
+     "relation": "label",
+     "value": {
+      "type": "text",
+      "value": "not final"
+     },
+     "by": "vera",
+     "method": "inferred",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": null,
+     "recorded_ms": 31500,
+     "interpreted_ms": 31510,
+     "confidence_permille": 450
+    },
+    {
+     "id": "k15",
+     "subject": "box-q11",
+     "relation": "pages",
+     "value": {
+      "type": "integer",
+      "value": 1
+     },
+     "by": "vera",
+     "method": "observed",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 12000,
+     "recorded_ms": 37100,
+     "interpreted_ms": 37120,
+     "confidence_permille": 1000
+    },
+    {
+     "id": "k16",
+     "subject": "box-q11",
+     "relation": "pages",
+     "value": {
+      "type": "integer",
+      "value": 111
+     },
+     "by": "vera",
+     "method": "reported",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 5600,
+     "recorded_ms": 20400,
+     "interpreted_ms": 20410,
+     "confidence_permille": 750
+    }
+   ],
+   "entity_kinds": {
+    "box-1q": "box",
+    "box-q1": "box",
+    "box-q11": "box",
+    "box-ql": "box",
+    "box-qq": "box",
+    "veda": "agent",
+    "vera": "agent",
+    "vero": "agent"
+   },
+   "relation_kinds": {
+    "label": [
+     "box",
+     "text"
+    ],
+    "pages": [
+     "box",
+     "integer"
+    ]
+   },
+   "questions": [
+    {
+     "id": "c1",
+     "task": "comprehension",
+     "prompt": "Return the ids of assertions made by vera with method observed, in lexical order. Return an array.",
+     "expected": [
+      "k01",
+      "k12",
+      "k13",
+      "k15"
+     ]
+    },
+    {
+     "id": "c2",
+     "task": "comprehension",
+     "prompt": "Which subjects have two or more different values asserted for relation label? Return an array of entity ids in lexical order.",
+     "expected": [
+      "box-ql"
+     ]
+    },
+    {
+     "id": "a1",
+     "task": "application",
+     "prompt": "For box-ql and relation label, use only assertions with a known event time. Return the value of the one with the latest event time.",
+     "expected": "final draft"
+    },
+    {
+     "id": "a2",
+     "task": "application",
+     "prompt": "Return the ids of assertions that have a known event time and a known confidence of at least 700 permille, ordered by event time, earliest first. Return an array.",
+     "expected": [
+      "k02",
+      "k16",
+      "k05",
+      "k06",
+      "k07",
+      "k04",
+      "k15"
+     ]
+    },
+    {
+     "id": "a3",
+     "task": "application",
+     "prompt": "Take the assertions by veda about box-ql and relation pages. Return the value of the one recorded last.",
+     "expected": 111
+    }
+   ]
+  },
+  {
+   "id": "lab-samples",
+   "source_sha256": "737b0a5e4eb08bf95104a90f9cef84ce68023973ec0cd6830bd369deb6fdbb77",
+   "facts": [
+    {
+     "id": "k01",
+     "subject": "s-070",
+     "relation": "titre",
+     "value": {
+      "type": "integer",
+      "value": 20
+     },
+     "by": "assay",
+     "method": "observed",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 1700,
+     "recorded_ms": 23100,
+     "interpreted_ms": 23110,
+     "confidence_permille": 100
+    },
+    {
+     "id": "k02",
+     "subject": "s-070",
+     "relation": "titre",
+     "value": {
+      "type": "integer",
+      "value": 22
+     },
+     "by": "wan",
+     "method": "reported",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 10500,
+     "recorded_ms": 21900,
+     "interpreted_ms": 21920,
+     "confidence_permille": 100
+    },
+    {
+     "id": "k03",
+     "subject": "s-700",
+     "relation": "batch",
+     "value": {
+      "type": "text",
+      "value": "lot 55"
+     },
+     "by": "assay",
+     "method": "reported",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 9100,
+     "recorded_ms": 36700,
+     "interpreted_ms": 36720,
+     "confidence_permille": null
+    },
+    {
+     "id": "k04",
+     "subject": "s-700",
+     "relation": "batch",
+     "value": {
+      "type": "text",
+      "value": "lot 50"
+     },
+     "by": "assay",
+     "method": "reported",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 4200,
+     "recorded_ms": 36750,
+     "interpreted_ms": 36780,
+     "confidence_permille": 100
+    },
+    {
+     "id": "k05",
+     "subject": "s-700",
+     "relation": "titre",
+     "value": {
+      "type": "integer",
+      "value": 22
+     },
+     "by": "wen",
+     "method": "observed",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 9900,
+     "recorded_ms": 32600,
+     "interpreted_ms": 32620,
+     "confidence_permille": 750
+    },
+    {
+     "id": "k06",
+     "subject": "s-077",
+     "relation": "positive",
+     "value": {
+      "type": "boolean",
+      "value": false
+     },
+     "by": "assay",
+     "method": "observed",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 4000,
+     "recorded_ms": 33600,
+     "interpreted_ms": 33610,
+     "confidence_permille": 100
+    },
+    {
+     "id": "k07",
+     "subject": "s-070",
+     "relation": "batch",
+     "value": {
+      "type": "text",
+      "value": "lot 55"
+     },
+     "by": "wen",
+     "method": "observed",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 10100,
+     "recorded_ms": 31600,
+     "interpreted_ms": 31630,
+     "confidence_permille": 100
+    },
+    {
+     "id": "k08",
+     "subject": "s-707",
+     "relation": "batch",
+     "value": {
+      "type": "text",
+      "value": "lot 5"
+     },
+     "by": "wan",
+     "method": "reported",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 14900,
+     "recorded_ms": 21700,
+     "interpreted_ms": 21710,
+     "confidence_permille": 700
+    },
+    {
+     "id": "k09",
+     "subject": "s-700",
+     "relation": "positive",
+     "value": {
+      "type": "boolean",
+      "value": true
+     },
+     "by": "assay",
+     "method": "inferred",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": null,
+     "recorded_ms": 22900,
+     "interpreted_ms": 22930,
+     "confidence_permille": 100
+    },
+    {
+     "id": "k10",
+     "subject": "s-700",
+     "relation": "batch",
+     "value": {
+      "type": "text",
+      "value": "lot 55"
+     },
+     "by": "wan",
+     "method": "observed",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 12300,
+     "recorded_ms": 35500,
+     "interpreted_ms": 35510,
+     "confidence_permille": null
+    },
+    {
+     "id": "k11",
+     "subject": "s-007",
+     "relation": "positive",
+     "value": {
+      "type": "boolean",
+      "value": false
+     },
+     "by": "wen",
+     "method": "observed",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": null,
+     "recorded_ms": 30300,
+     "interpreted_ms": 30310,
+     "confidence_permille": 450
+    },
+    {
+     "id": "k12",
+     "subject": "s-007",
+     "relation": "titre",
+     "value": {
+      "type": "integer",
+      "value": 2
+     },
+     "by": "wan",
+     "method": "observed",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": null,
+     "recorded_ms": 24600,
+     "interpreted_ms": 24610,
+     "confidence_permille": 750
+    },
+    {
+     "id": "k13",
+     "subject": "s-070",
+     "relation": "positive",
+     "value": {
+      "type": "boolean",
+      "value": true
+     },
+     "by": "wen",
+     "method": "inferred",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": null,
+     "recorded_ms": 34500,
+     "interpreted_ms": 34520,
+     "confidence_permille": 100
+    },
+    {
+     "id": "k14",
+     "subject": "s-700",
+     "relation": "positive",
+     "value": {
+      "type": "boolean",
+      "value": true
+     },
+     "by": "wen",
+     "method": "inferred",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 12500,
+     "recorded_ms": 38800,
+     "interpreted_ms": 38830,
+     "confidence_permille": 0
+    },
+    {
+     "id": "k15",
+     "subject": "s-070",
+     "relation": "positive",
+     "value": {
+      "type": "boolean",
+      "value": true
+     },
+     "by": "wen",
+     "method": "inferred",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": null,
+     "recorded_ms": 31000,
+     "interpreted_ms": 31020,
+     "confidence_permille": null
+    },
+    {
+     "id": "k16",
+     "subject": "s-007",
+     "relation": "batch",
+     "value": {
+      "type": "text",
+      "value": "lot 5"
+     },
+     "by": "assay",
+     "method": "reported",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": null,
+     "recorded_ms": 20100,
+     "interpreted_ms": 20110,
+     "confidence_permille": 1000
+    },
+    {
+     "id": "k17",
+     "subject": "s-700",
+     "relation": "titre",
+     "value": {
+      "type": "integer",
+      "value": 20
+     },
+     "by": "wen",
+     "method": "inferred",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 13100,
+     "recorded_ms": 26000,
+     "interpreted_ms": 26010,
+     "confidence_permille": 1000
+    }
+   ],
+   "entity_kinds": {
+    "assay": "agent",
+    "s-007": "sample",
+    "s-070": "sample",
+    "s-077": "sample",
+    "s-700": "sample",
+    "s-707": "sample",
+    "wan": "agent",
+    "wen": "agent"
+   },
+   "relation_kinds": {
+    "batch": [
+     "sample",
+     "text"
+    ],
+    "positive": [
+     "sample",
+     "boolean"
+    ],
+    "titre": [
+     "sample",
+     "integer"
+    ]
+   },
+   "questions": [
+    {
+     "id": "c1",
+     "task": "comprehension",
+     "prompt": "Return the ids of assertions made by assay with method observed, in lexical order. Return an array.",
+     "expected": [
+      "k01",
+      "k06"
+     ]
+    },
+    {
+     "id": "c2",
+     "task": "comprehension",
+     "prompt": "Which subjects have two or more different values asserted for relation titre? Return an array of entity ids in lexical order.",
+     "expected": [
+      "s-070",
+      "s-700"
+     ]
+    },
+    {
+     "id": "a1",
+     "task": "application",
+     "prompt": "For s-070 and relation titre, use only assertions with a known event time. Return the value of the one with the latest event time.",
+     "expected": 22
+    },
+    {
+     "id": "a2",
+     "task": "application",
+     "prompt": "Return the ids of assertions that have a known event time and a known confidence of at least 700 permille, ordered by event time, earliest first. Return an array.",
+     "expected": [
+      "k05",
+      "k17",
+      "k08"
+     ]
+    },
+    {
+     "id": "a3",
+     "task": "application",
+     "prompt": "Take the assertions by assay about s-700 and relation batch. Return the value of the one recorded last.",
+     "expected": "lot 50"
+    }
+   ]
+  },
+  {
+   "id": "fleet-vans",
+   "source_sha256": "0ad79251df52daffc42242baead203d7f5df4e7644b35fa1045961fd78912537",
+   "facts": [
+    {
+     "id": "k01",
+     "subject": "van-kk",
+     "relation": "fuel",
+     "value": {
+      "type": "integer",
+      "value": 25
+     },
+     "by": "yara",
+     "method": "observed",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 12300,
+     "recorded_ms": 25900,
+     "interpreted_ms": 25930,
+     "confidence_permille": null
+    },
+    {
+     "id": "k02",
+     "subject": "van-kk",
+     "relation": "fuel",
+     "value": {
+      "type": "integer",
+      "value": 52
+     },
+     "by": "tracker",
+     "method": "reported",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 15800,
+     "recorded_ms": 32700,
+     "interpreted_ms": 32730,
+     "confidence_permille": 0
+    },
+    {
+     "id": "k03",
+     "subject": "van-kx",
+     "relation": "depot",
+     "value": {
+      "type": "entity",
+      "value": "depot-west"
+     },
+     "by": "yara",
+     "method": "inferred",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 8300,
+     "recorded_ms": 26300,
+     "interpreted_ms": 26320,
+     "confidence_permille": 700
+    },
+    {
+     "id": "k04",
+     "subject": "van-kx",
+     "relation": "depot",
+     "value": {
+      "type": "entity",
+      "value": "depot-eats"
+     },
+     "by": "yara",
+     "method": "observed",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 15600,
+     "recorded_ms": 26350,
+     "interpreted_ms": 26360,
+     "confidence_permille": null
+    },
+    {
+     "id": "k05",
+     "subject": "van-kxx",
+     "relation": "locked",
+     "value": {
+      "type": "boolean",
+      "value": false
+     },
+     "by": "tracker",
+     "method": "observed",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 6400,
+     "recorded_ms": 34500,
+     "interpreted_ms": 34510,
+     "confidence_permille": 1000
+    },
+    {
+     "id": "k06",
+     "subject": "van-kk",
+     "relation": "locked",
+     "value": {
+      "type": "boolean",
+      "value": true
+     },
+     "by": "yana",
+     "method": "reported",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 6100,
+     "recorded_ms": 34700,
+     "interpreted_ms": 34730,
+     "confidence_permille": 100
+    },
+    {
+     "id": "k07",
+     "subject": "van-xx",
+     "relation": "locked",
+     "value": {
+      "type": "boolean",
+      "value": false
+     },
+     "by": "yana",
+     "method": "observed",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": null,
+     "recorded_ms": 29200,
+     "interpreted_ms": 29210,
+     "confidence_permille": 100
+    },
+    {
+     "id": "k08",
+     "subject": "van-xk",
+     "relation": "depot",
+     "value": {
+      "type": "entity",
+      "value": "depot-east"
+     },
+     "by": "tracker",
+     "method": "observed",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 16800,
+     "recorded_ms": 23900,
+     "interpreted_ms": 23930,
+     "confidence_permille": 700
+    },
+    {
+     "id": "k09",
+     "subject": "van-kx",
+     "relation": "locked",
+     "value": {
+      "type": "boolean",
+      "value": true
+     },
+     "by": "yana",
+     "method": "reported",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 6700,
+     "recorded_ms": 36600,
+     "interpreted_ms": 36620,
+     "confidence_permille": 1000
+    },
+    {
+     "id": "k10",
+     "subject": "van-kx",
+     "relation": "depot",
+     "value": {
+      "type": "entity",
+      "value": "depot-east"
+     },
+     "by": "yana",
+     "method": "inferred",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 11800,
+     "recorded_ms": 38500,
+     "interpreted_ms": 38510,
+     "confidence_permille": 900
+    },
+    {
+     "id": "k11",
+     "subject": "van-kk",
+     "relation": "depot",
+     "value": {
+      "type": "entity",
+      "value": "depot-eats"
+     },
+     "by": "tracker",
+     "method": "observed",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 2400,
+     "recorded_ms": 36300,
+     "interpreted_ms": 36310,
+     "confidence_permille": 0
+    },
+    {
+     "id": "k12",
+     "subject": "van-xx",
+     "relation": "depot",
+     "value": {
+      "type": "entity",
+      "value": "depot-east"
+     },
+     "by": "yana",
+     "method": "inferred",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 14500,
+     "recorded_ms": 33900,
+     "interpreted_ms": 33920,
+     "confidence_permille": 1000
+    },
+    {
+     "id": "k13",
+     "subject": "van-kk",
+     "relation": "locked",
+     "value": {
+      "type": "boolean",
+      "value": false
+     },
+     "by": "tracker",
+     "method": "observed",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 12800,
+     "recorded_ms": 30000,
+     "interpreted_ms": 30030,
+     "confidence_permille": 450
+    },
+    {
+     "id": "k14",
+     "subject": "van-xk",
+     "relation": "locked",
+     "value": {
+      "type": "boolean",
+      "value": false
+     },
+     "by": "tracker",
+     "method": "inferred",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 2100,
+     "recorded_ms": 34000,
+     "interpreted_ms": 34030,
+     "confidence_permille": 700
+    },
+    {
+     "id": "k15",
+     "subject": "van-kk",
+     "relation": "locked",
+     "value": {
+      "type": "boolean",
+      "value": true
+     },
+     "by": "tracker",
+     "method": "observed",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 16600,
+     "recorded_ms": 20100,
+     "interpreted_ms": 20130,
+     "confidence_permille": 750
+    },
+    {
+     "id": "k16",
+     "subject": "van-xx",
+     "relation": "fuel",
+     "value": {
+      "type": "integer",
+      "value": 52
+     },
+     "by": "tracker",
+     "method": "reported",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 8000,
+     "recorded_ms": 30100,
+     "interpreted_ms": 30130,
+     "confidence_permille": null
+    },
+    {
+     "id": "k17",
+     "subject": "van-kx",
+     "relation": "fuel",
+     "value": {
+      "type": "integer",
+      "value": 52
+     },
+     "by": "yara",
+     "method": "observed",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 13800,
+     "recorded_ms": 29300,
+     "interpreted_ms": 29310,
+     "confidence_permille": 0
+    },
+    {
+     "id": "k18",
+     "subject": "van-xk",
+     "relation": "depot",
+     "value": {
+      "type": "entity",
+      "value": "depot-eats"
+     },
+     "by": "yana",
+     "method": "reported",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 10100,
+     "recorded_ms": 36500,
+     "interpreted_ms": 36520,
+     "confidence_permille": 750
+    }
+   ],
+   "entity_kinds": {
+    "depot-east": "depot",
+    "depot-eats": "depot",
+    "depot-west": "depot",
+    "tracker": "agent",
+    "van-kk": "van",
+    "van-kx": "van",
+    "van-kxx": "van",
+    "van-xk": "van",
+    "van-xx": "van",
+    "yana": "agent",
+    "yara": "agent"
+   },
+   "relation_kinds": {
+    "depot": [
+     "van",
+     "depot"
+    ],
+    "fuel": [
+     "van",
+     "integer"
+    ],
+    "locked": [
+     "van",
+     "boolean"
+    ]
+   },
+   "questions": [
+    {
+     "id": "c1",
+     "task": "comprehension",
+     "prompt": "Return the ids of assertions made by yara with method observed, in lexical order. Return an array.",
+     "expected": [
+      "k01",
+      "k04",
+      "k17"
+     ]
+    },
+    {
+     "id": "c2",
+     "task": "comprehension",
+     "prompt": "Which subjects have two or more different values asserted for relation fuel? Return an array of entity ids in lexical order.",
+     "expected": [
+      "van-kk"
+     ]
+    },
+    {
+     "id": "a1",
+     "task": "application",
+     "prompt": "For van-kk and relation fuel, use only assertions with a known event time. Return the value of the one with the latest event time.",
+     "expected": 52
+    },
+    {
+     "id": "a2",
+     "task": "application",
+     "prompt": "Return the ids of assertions that have a known event time and a known confidence of at least 700 permille, ordered by event time, earliest first. Return an array.",
+     "expected": [
+      "k14",
+      "k05",
+      "k09",
+      "k03",
+      "k18",
+      "k10",
+      "k12",
+      "k15",
+      "k08"
+     ]
+    },
+    {
+     "id": "a3",
+     "task": "application",
+     "prompt": "Take the assertions by yara about van-kx and relation depot. Return the value of the one recorded last.",
+     "expected": "depot-eats"
+    }
+   ]
+  },
+  {
+   "id": "water-sites",
+   "source_sha256": "55e23a3876e2eccc86b4964baddfe34a9f6059035370652e80cbcf7e8a195d33",
+   "facts": [
+    {
+     "id": "k01",
+     "subject": "well-2",
+     "relation": "safe",
+     "value": {
+      "type": "boolean",
+      "value": true
+     },
+     "by": "zeb",
+     "method": "observed",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 18900,
+     "recorded_ms": 34800,
+     "interpreted_ms": 34810,
+     "confidence_permille": 1000
+    },
+    {
+     "id": "k02",
+     "subject": "well-2",
+     "relation": "safe",
+     "value": {
+      "type": "boolean",
+      "value": false
+     },
+     "by": "zed",
+     "method": "observed",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 2700,
+     "recorded_ms": 24100,
+     "interpreted_ms": 24130,
+     "confidence_permille": null
+    },
+    {
+     "id": "k03",
+     "subject": "well-z",
+     "relation": "level",
+     "value": {
+      "type": "integer",
+      "value": 41
+     },
+     "by": "zeb",
+     "method": "inferred",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 1400,
+     "recorded_ms": 32300,
+     "interpreted_ms": 32330,
+     "confidence_permille": 900
+    },
+    {
+     "id": "k04",
+     "subject": "well-z",
+     "relation": "level",
+     "value": {
+      "type": "integer",
+      "value": 44
+     },
+     "by": "zeb",
+     "method": "observed",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 15000,
+     "recorded_ms": 32350,
+     "interpreted_ms": 32360,
+     "confidence_permille": null
+    },
+    {
+     "id": "k05",
+     "subject": "well-2",
+     "relation": "safe",
+     "value": {
+      "type": "boolean",
+      "value": false
+     },
+     "by": "zeb",
+     "method": "inferred",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 13200,
+     "recorded_ms": 36400,
+     "interpreted_ms": 36410,
+     "confidence_permille": 900
+    },
+    {
+     "id": "k06",
+     "subject": "weir-z",
+     "relation": "level",
+     "value": {
+      "type": "integer",
+      "value": 44
+     },
+     "by": "zev",
+     "method": "reported",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 14500,
+     "recorded_ms": 34200,
+     "interpreted_ms": 34230,
+     "confidence_permille": 1000
+    },
+    {
+     "id": "k07",
+     "subject": "well-2",
+     "relation": "note",
+     "value": {
+      "type": "text",
+      "value": "falling"
+     },
+     "by": "zev",
+     "method": "inferred",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 5400,
+     "recorded_ms": 30600,
+     "interpreted_ms": 30610,
+     "confidence_permille": 100
+    },
+    {
+     "id": "k08",
+     "subject": "well-z",
+     "relation": "note",
+     "value": {
+      "type": "text",
+      "value": "not rising"
+     },
+     "by": "zev",
+     "method": "observed",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 15600,
+     "recorded_ms": 29000,
+     "interpreted_ms": 29030,
+     "confidence_permille": 450
+    },
+    {
+     "id": "k09",
+     "subject": "well-z",
+     "relation": "safe",
+     "value": {
+      "type": "boolean",
+      "value": false
+     },
+     "by": "zed",
+     "method": "reported",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 6400,
+     "recorded_ms": 25900,
+     "interpreted_ms": 25930,
+     "confidence_permille": 750
+    },
+    {
+     "id": "k10",
+     "subject": "well-z",
+     "relation": "note",
+     "value": {
+      "type": "text",
+      "value": "rising"
+     },
+     "by": "zev",
+     "method": "inferred",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 18100,
+     "recorded_ms": 28700,
+     "interpreted_ms": 28730,
+     "confidence_permille": 750
+    },
+    {
+     "id": "k11",
+     "subject": "well-2",
+     "relation": "note",
+     "value": {
+      "type": "text",
+      "value": "rising"
+     },
+     "by": "probe",
+     "method": "observed",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 7100,
+     "recorded_ms": 32700,
+     "interpreted_ms": 32720,
+     "confidence_permille": 750
+    },
+    {
+     "id": "k12",
+     "subject": "well-2",
+     "relation": "safe",
+     "value": {
+      "type": "boolean",
+      "value": true
+     },
+     "by": "zev",
+     "method": "reported",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 13800,
+     "recorded_ms": 29300,
+     "interpreted_ms": 29330,
+     "confidence_permille": 0
+    },
+    {
+     "id": "k13",
+     "subject": "well-22",
+     "relation": "level",
+     "value": {
+      "type": "integer",
+      "value": 41
+     },
+     "by": "zev",
+     "method": "observed",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": null,
+     "recorded_ms": 38100,
+     "interpreted_ms": 38110,
+     "confidence_permille": 100
+    },
+    {
+     "id": "k14",
+     "subject": "weir-z",
+     "relation": "note",
+     "value": {
+      "type": "text",
+      "value": "falling"
+     },
+     "by": "zed",
+     "method": "reported",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 2200,
+     "recorded_ms": 21900,
+     "interpreted_ms": 21920,
+     "confidence_permille": 0
+    },
+    {
+     "id": "k15",
+     "subject": "weir-z",
+     "relation": "note",
+     "value": {
+      "type": "text",
+      "value": "falling"
+     },
+     "by": "zev",
+     "method": "inferred",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 16700,
+     "recorded_ms": 30900,
+     "interpreted_ms": 30920,
+     "confidence_permille": null
+    },
+    {
+     "id": "k16",
+     "subject": "weir-2",
+     "relation": "note",
+     "value": {
+      "type": "text",
+      "value": "rising slowly"
+     },
+     "by": "zed",
+     "method": "reported",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 6300,
+     "recorded_ms": 35500,
+     "interpreted_ms": 35520,
+     "confidence_permille": 700
+    },
+    {
+     "id": "k17",
+     "subject": "weir-z",
+     "relation": "note",
+     "value": {
+      "type": "text",
+      "value": "rising"
+     },
+     "by": "zeb",
+     "method": "reported",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": null,
+     "recorded_ms": 20600,
+     "interpreted_ms": 20610,
+     "confidence_permille": null
+    },
+    {
+     "id": "k18",
+     "subject": "well-z",
+     "relation": "level",
+     "value": {
+      "type": "integer",
+      "value": 44
+     },
+     "by": "probe",
+     "method": "observed",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 13400,
+     "recorded_ms": 30200,
+     "interpreted_ms": 30210,
+     "confidence_permille": 450
+    },
+    {
+     "id": "k19",
+     "subject": "weir-z",
+     "relation": "note",
+     "value": {
+      "type": "text",
+      "value": "falling"
+     },
+     "by": "zeb",
+     "method": "inferred",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 15200,
+     "recorded_ms": 21100,
+     "interpreted_ms": 21130,
+     "confidence_permille": 750
+    },
+    {
+     "id": "k20",
+     "subject": "weir-z",
+     "relation": "safe",
+     "value": {
+      "type": "boolean",
+      "value": false
+     },
+     "by": "zev",
+     "method": "reported",
+     "evidence": [
+      "e1"
+     ],
+     "event_ms": 14300,
+     "recorded_ms": 21700,
+     "interpreted_ms": 21720,
+     "confidence_permille": 100
+    }
+   ],
+   "entity_kinds": {
+    "probe": "agent",
+    "weir-2": "site",
+    "weir-z": "site",
+    "well-2": "site",
+    "well-22": "site",
+    "well-z": "site",
+    "zeb": "agent",
+    "zed": "agent",
+    "zev": "agent"
+   },
+   "relation_kinds": {
+    "level": [
+     "site",
+     "integer"
+    ],
+    "note": [
+     "site",
+     "text"
+    ],
+    "safe": [
+     "site",
+     "boolean"
+    ]
+   },
+   "questions": [
+    {
+     "id": "c1",
+     "task": "comprehension",
+     "prompt": "Return the ids of assertions made by zeb with method observed, in lexical order. Return an array.",
+     "expected": [
+      "k01",
+      "k04"
+     ]
+    },
+    {
+     "id": "c2",
+     "task": "comprehension",
+     "prompt": "Which subjects have two or more different values asserted for relation safe? Return an array of entity ids in lexical order.",
+     "expected": [
+      "well-2"
+     ]
+    },
+    {
+     "id": "a1",
+     "task": "application",
+     "prompt": "For well-2 and relation safe, use only assertions with a known event time. Return the value of the one with the latest event time.",
+     "expected": true
+    },
+    {
+     "id": "a2",
+     "task": "application",
+     "prompt": "Return the ids of assertions that have a known event time and a known confidence of at least 700 permille, ordered by event time, earliest first. Return an array.",
+     "expected": [
+      "k03",
+      "k16",
+      "k09",
+      "k11",
+      "k05",
+      "k06",
+      "k19",
+      "k10",
+      "k01"
+     ]
+    },
+    {
+     "id": "a3",
+     "task": "application",
+     "prompt": "Take the assertions by zeb about well-z and relation level. Return the value of the one recorded last.",
+     "expected": 44
+    }
+   ]
+  }
+ ]
+}
