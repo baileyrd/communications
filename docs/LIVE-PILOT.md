@@ -14,9 +14,9 @@ vs pinned) are therefore still unverified.
 
 ## Commands
 - `plan` — print the call plan; no network.
-- `discover --live` — one counted metadata read (max 3 per run directory); both
+- `discover --live` — one counted metadata read (max 10 per run directory, one per session, matching `MAX_METADATA_READS`); both
   `gpt-oss-120b` and `qwen3.6-35b-a3b` must be listed by exact alias, else refuse.
-  Only a well-formed `digest`/`sha256` (64 hex, optional `sha256:`) or a clean `revision` string counts as an immutable identifier and is carried verbatim into the export (`model_revision` = `digest:<value>`); quantization, null, empty or malformed fields never assert a pin, and the identity is then `alias-only:<alias>`. The first identity is kept in `models.json`; a resume whose exposed identity differs is refused.
+  Everything exposed is provider metadata, never independently verified identity (`independently_verified` is always false; confirming identities stays a separate gate before any live run). A well-formed `digest`/`sha256` (64 hex, optional `sha256:`) is reported as `provider-digest:<value>` and is a pin candidate; a `revision` may be a mutable label, so it is reported as `provider-revision-label:<value>` and is not a pin; quantization, null, empty or malformed fields assert nothing, and the identity is then `alias-only:<alias>`. The identifier goes verbatim into the export's `model_revision`. The first identity is kept in `models.json`; a resume whose exposed identity differs is refused.
 - `run --live --reviewed-head SHA` — live generation. Requires the exact reviewed,
   clean git head. Resumable; never repeats a call.
 - `adopt` — offline: re-create the out-of-tree checkpoint from a verified run directory.

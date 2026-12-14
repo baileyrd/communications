@@ -313,18 +313,23 @@ HEX_DIGEST = re.compile(r'(?:sha256:)?[0-9a-f]{64}')
 REVISION = re.compile(r'[A-Za-z0-9][A-Za-z0-9._:+@/-]{0,199}')
 
 
-def immutable_id(entry: dict) -> str | None:
-    """'field:value' for an exposed immutable build identifier, else None (alias-only).
+def model_identity(entry: dict) -> tuple[str | None, bool]:
+    """(provider-reported identifier, is it a content digest?) from one model-list entry.
 
-    Only a well-formed digest/sha256 (64 hex, optional `sha256:`) or a clean `revision` string counts.
-    Quantization, null, empty or malformed fields never assert a pin: equal alias and quantization do
-    not prove the same build.
+    Everything here is provider metadata, never independently verified identity; that confirmation
+    stays a separate gate. A well-formed digest/sha256 (64 hex, optional `sha256:`) is reported as
+    `provider-digest:<v>` and counts as a pin candidate. A `revision` may be a mutable label, so it is
+    kept as `provider-revision-label:<v>` and is not a pin. Quantization, null, empty or malformed
+    fields assert nothing: equal alias and quantization do not prove the same build.
     """
-    for field, shape in (('digest', HEX_DIGEST), ('sha256', HEX_DIGEST), ('revision', REVISION)):
+    for field in ('digest', 'sha256'):
         value = entry.get(field)
-        if isinstance(value, str) and shape.fullmatch(value):
-            return f'{field}:{value}'
-    return None
+        if isinstance(value, str) and HEX_DIGEST.fullmatch(value):
+            return f'provider-{field}:{value}', True
+    value = entry.get('revision')
+    if isinstance(value, str) and REVISION.fullmatch(value):
+        return f'provider-revision-label:{value}', False
+    return None, False
 
 
 def verify_models(listing: bytes, wanted=(MODEL_A, MODEL_B)) -> dict:
@@ -333,8 +338,9 @@ def verify_models(listing: bytes, wanted=(MODEL_A, MODEL_B)) -> dict:
     missing = [m for m in wanted if m not in entries]
     if missing:
         raise Refused(f'requested models not listed: {missing}')
-    found = {m: immutable_id(entries[m]) for m in wanted}
-    return {m: {'entry': entries[m], 'pinned': found[m] is not None, 'identifier': found[m]} for m in wanted}
+    found = {m: model_identity(entries[m]) for m in wanted}
+    return {m: {'entry': entries[m], 'pinned': found[m][1], 'identifier': found[m][0],
+                'independently_verified': False} for m in wanted}
 
 
 def discover(client: Client, outdir: pathlib.Path) -> dict:

@@ -215,30 +215,39 @@ class LiveTests(unittest.TestCase):
         self.assertIn('unfinished', rows[1]['metrics']['trial_error'])
         self.assertTrue(all(r['metrics']['end_to_end_latency_ms'] is None for r in rows))
 
-    def test_only_a_well_formed_immutable_identifier_counts_as_a_pin(self):
+    def test_provider_metadata_is_not_verified_identity_and_only_a_digest_is_a_pin_candidate(self):
         sha = 'a' * 64
-        cases = [({'id': 'x', 'quantization': 'Q4_K_M'}, None),
-                 ({'id': 'x', 'digest': None}, None), ({'id': 'x', 'digest': ''}, None),
-                 ({'id': 'x', 'revision': ''}, None), ({'id': 'x', 'revision': None}, None),
-                 ({'id': 'x', 'revision': 'has space'}, None), ({'id': 'x', 'digest': 'abc'}, None),
-                 ({'id': 'x', 'sha256': 'Z' * 64}, None), ({'id': 'x', 'digest': 7}, None),
-                 ({'id': 'x', 'digest': sha, 'quantization': 'Q4'}, f'digest:{sha}'),
-                 ({'id': 'x', 'digest': 'sha256:' + sha}, f'digest:sha256:{sha}'),
-                 ({'id': 'x', 'revision': 'r1.2-beta'}, 'revision:r1.2-beta')]
+        none = (None, False)
+        cases = [({'id': 'x', 'quantization': 'Q4_K_M'}, none),
+                 ({'id': 'x', 'digest': None}, none), ({'id': 'x', 'digest': ''}, none),
+                 ({'id': 'x', 'revision': ''}, none), ({'id': 'x', 'revision': None}, none),
+                 ({'id': 'x', 'revision': 'has space'}, none), ({'id': 'x', 'digest': 'abc'}, none),
+                 ({'id': 'x', 'sha256': 'Z' * 64}, none), ({'id': 'x', 'digest': 7}, none),
+                 ({'id': 'x', 'digest': sha, 'quantization': 'Q4'}, (f'provider-digest:{sha}', True)),
+                 ({'id': 'x', 'digest': 'sha256:' + sha}, (f'provider-digest:sha256:{sha}', True)),
+                 ({'id': 'x', 'sha256': sha}, (f'provider-sha256:{sha}', True)),
+                 ({'id': 'x', 'revision': 'main'}, ('provider-revision-label:main', False))]  # may be mutable
         for entry, expected in cases:
-            self.assertEqual(live.immutable_id(entry), expected, entry)
-        listing = json.dumps({'data': [{'id': live.MODEL_A, 'quantization': 'Q4'}, {'id': live.MODEL_B, 'digest': sha}]})
+            self.assertEqual(live.model_identity(entry), expected, entry)
+        listing = json.dumps({'data': [{'id': live.MODEL_A, 'revision': 'main'}, {'id': live.MODEL_B, 'digest': sha}]})
         got = live.verify_models(listing.encode())
         self.assertEqual((got[live.MODEL_A]['pinned'], got[live.MODEL_B]['pinned']), (False, True))
+        self.assertFalse(any(m['independently_verified'] for m in got.values()))
 
-    def test_export_preserves_the_actual_identifier_or_reports_alias_only(self):
+    def test_export_preserves_the_actual_provider_identifier_or_reports_alias_only(self):
         sha = 'b' * 64
-        f = self.fake('ok', models={'data': [{'id': live.MODEL_A, 'quantization': 'Q4'}, {'id': live.MODEL_B, 'digest': sha}]})
+        f = self.fake('ok', models={'data': [{'id': live.MODEL_A, 'revision': 'main', 'quantization': 'Q4'},
+                                             {'id': live.MODEL_B, 'digest': sha}]})
         live.run(f.client(), self.tmp / 'p', self.calls(5))
         live.export(self.tmp / 'p', self.tmp / 'out.jsonl')
         rows = [json.loads(line) for line in (self.tmp / 'out.jsonl').read_text().splitlines()]
         revisions = {r['metrics']['model']: r['metrics']['model_revision'] for r in rows}
-        self.assertEqual(revisions, {live.MODEL_A: 'alias-only:' + live.MODEL_A, live.MODEL_B: f'digest:{sha}'})
+        self.assertEqual(revisions, {live.MODEL_A: 'provider-revision-label:main', live.MODEL_B: f'provider-digest:{sha}'})
+        g = self.fake('ok', models={'data': [{'id': live.MODEL_A, 'quantization': 'Q4'}, {'id': live.MODEL_B}]})
+        live.run(g.client(), self.tmp / 'q', self.calls(5))
+        live.export(self.tmp / 'q', self.tmp / 'out2.jsonl')
+        rows = [json.loads(line) for line in (self.tmp / 'out2.jsonl').read_text().splitlines()]
+        self.assertTrue(all(r['metrics']['model_revision'] == 'alias-only:' + r['metrics']['model'] for r in rows))
 
     def test_export_refuses_targets_that_alias_pilot_state_and_leaves_it_unchanged(self):
         f = self.fake('ok')
@@ -272,6 +281,15 @@ class LiveTests(unittest.TestCase):
                 live.export(run, fresh)  # and is never overwritten
         finally:
             live.BUDGET_MIRROR = None
+
+    def test_metadata_read_cap_matches_the_documented_ten(self):
+        self.assertEqual(live.MAX_METADATA_READS, 10)
+        self.assertIn('max 10 per run directory', (live.ROOT / 'docs/LIVE-PILOT.md').read_text())
+        f = self.fake('ok')
+        for _ in range(10):
+            live.discover(f.client(), self.tmp / 'cap')
+        with self.assertRaises(live.Refused):
+            live.discover(f.client(), self.tmp / 'cap')
 
     def test_changed_plan_needs_new_directory(self):
         f = self.fake('ok')
