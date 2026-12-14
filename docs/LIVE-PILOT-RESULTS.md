@@ -54,7 +54,18 @@ The 30 sender-baseline calls (conventional request) were all scored perfect.
 - Latency, cost, CPU and memory are not measured; ledger `wall_ms` includes model swaps.
 
 ## Evidence
-- `results/live-pilot/`: the runner's ledger, manifest, model list and checkpoint, unmodified.
+- `results/live-pilot-public/`: a **sanitized public copy** of the run directory, not the
+  runner's own state. In the ledger's 150 outcome records, the server's local model file
+  path was replaced with the approved model alias. The hash chain (`prev`) and checkpoint
+  were then rebuilt. Manifest and model list are unchanged; no other ledger value differs.
+  `response_sha256` still hashes the original HTTP response, so it cannot be recomputed
+  from this copy.
+- The original files stay private on BaileyAi. SHA-256:
+  `ledger.jsonl` `fb58536f6c26e26dd3cda9d046470006488c45f5d3a1232be6f9e82287137c24`,
+  `highwater.json` `df39fa659d431168bae4e5b4088ab81c48f2fa35d0a6702c3eef4106a14dc5a1`;
+  original chain tip `6dd80f00b99fb8398e3f496e11aa1138fcefbae37057048c7a01aef47c31a1f7`.
+- Because the run state is not committed, another checkout does not see that the 150
+  attempts are spent. Do not run `run --live` again without a new approval.
 - `results/live-pilot-scored/`: exported replay input and scored JSONL/CSV.
 
 Scores can be recomputed offline, with no model:
