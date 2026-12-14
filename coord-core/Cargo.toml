@@ -1,0 +1,13 @@
+[package]
+name = "coord-core"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Task-list domain, seeded workload and independent oracle for the coordination patterns benchmark (card #1557)"
+
+[dependencies]
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[workspace]
