@@ -26,7 +26,8 @@ This is descriptive evidence from three cases. It does not complete #795 or clos
 | qwen3.6-35b-a3b | CBOR | 15/15 | 0/30 | 5/15 | 15/15 |
 | qwen3.6-35b-a3b | records | 15/15 | 0/30 | 10/15 | 10/15 |
 
-Median input tokens across both models: conventional 788, JSON 1379, records 1488, CBOR 1573.
+Median input tokens of the 30 receiver calls per arm, both models pooled: conventional 784.5,
+JSON 1371.5, records 1485, CBOR 1572.5.
 The 30 sender-baseline calls (conventional request) were all scored perfect.
 
 ## Reading the numbers
