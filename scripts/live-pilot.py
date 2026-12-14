@@ -35,8 +35,8 @@ CONTEXT = 'model_model'
 REPETITIONS = 5
 MAX_CALLS = 150  # sender + receiver attempts, all phases and resumes, failures included
 MAX_METADATA_READS = 10  # one per session (discover or run/resume); generation is capped separately
-SETTINGS = {'temperature': 0, 'max_tokens': 2048, 'stream': False}
-TIMEOUT_S = 60
+SETTINGS = {'temperature': 0, 'max_tokens': 4096, 'stream': False}
+TIMEOUT_S = 600  # covers a llama-swap model load plus generation; a timeout blocks the run for good
 MAX_RESPONSE_BYTES = 4 << 20
 PROVIDER = 'baileyai-llama-swap'
 
