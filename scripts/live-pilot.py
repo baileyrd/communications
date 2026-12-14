@@ -10,6 +10,7 @@ an unknown outcome stops the run for good (no retry, no duplicate).
 import argparse
 import contextlib
 import hashlib
+import re
 import http.client
 import json
 import os
@@ -308,14 +309,32 @@ def request_bytes(case: str, arm: str) -> bytes:
                           capture_output=True, check=True).stdout
 
 
+HEX_DIGEST = re.compile(r'(?:sha256:)?[0-9a-f]{64}')
+REVISION = re.compile(r'[A-Za-z0-9][A-Za-z0-9._:+@/-]{0,199}')
+
+
+def immutable_id(entry: dict) -> str | None:
+    """'field:value' for an exposed immutable build identifier, else None (alias-only).
+
+    Only a well-formed digest/sha256 (64 hex, optional `sha256:`) or a clean `revision` string counts.
+    Quantization, null, empty or malformed fields never assert a pin: equal alias and quantization do
+    not prove the same build.
+    """
+    for field, shape in (('digest', HEX_DIGEST), ('sha256', HEX_DIGEST), ('revision', REVISION)):
+        value = entry.get(field)
+        if isinstance(value, str) and shape.fullmatch(value):
+            return f'{field}:{value}'
+    return None
+
+
 def verify_models(listing: bytes, wanted=(MODEL_A, MODEL_B)) -> dict:
     """Exact aliases only; records what the service exposes about each."""
     entries = {m.get('id'): m for m in json.loads(listing).get('data', [])}
     missing = [m for m in wanted if m not in entries]
     if missing:
         raise Refused(f'requested models not listed: {missing}')
-    pin_keys = ('digest', 'revision', 'sha256', 'quantization')
-    return {m: {'entry': entries[m], 'pinned': any(k in entries[m] for k in pin_keys)} for m in wanted}
+    found = {m: immutable_id(entries[m]) for m in wanted}
+    return {m: {'entry': entries[m], 'pinned': found[m] is not None, 'identifier': found[m]} for m in wanted}
 
 
 def discover(client: Client, outdir: pathlib.Path) -> dict:
@@ -470,8 +489,23 @@ def _run(client: Client, outdir: pathlib.Path, calls: list[dict], cap: int, head
     return ledger.attempts
 
 
+def check_export_target(outdir: pathlib.Path, dest: pathlib.Path) -> None:
+    """Export may only create a new file outside the run directory; it never touches pilot state."""
+    if dest.is_symlink() or dest.exists():
+        raise Refused(f'export target {dest} already exists (or is a link); refusing to overwrite')
+    resolved = dest.parent.resolve() / dest.name
+    state = {(outdir / n).resolve() for n in (*GENERATED, 'run.lock')}
+    if BUDGET_MIRROR:
+        state.add(BUDGET_MIRROR.resolve())
+    if resolved in state or outdir.resolve() in resolved.parents:
+        raise Refused(f'export target {dest} is pilot state or inside the run directory')
+
+
 def export(outdir: pathlib.Path, dest: pathlib.Path) -> int:
     """Ledger -> replay JSONL for `communications-probe golden replay` (imported_real)."""
+    if dest is None:
+        raise Refused('--out is required')
+    check_export_target(outdir, dest)
     with owned(outdir, need_mirror=False):  # verification may recover; never concurrently with a run
         return _export(outdir, dest)
 
@@ -486,7 +520,7 @@ def _export(outdir: pathlib.Path, dest: pathlib.Path) -> int:
         out = ledger.outcome(intent['call_id']) or {  # crash left an intent: keep it as unknown evidence
             'content': None, 'usage': {}, 'wall_ms': None,
             'error': 'unfinished attempt: intent recorded, no outcome (crash)'}
-        pinned = manifest['models']['models'][call['model']]['pinned']
+        identifier = manifest['models']['models'][call['model']].get('identifier')
         usage = out['usage'] or {}
         tokens = {k: usage.get(f) for k, f in (('actual_input_tokens', 'prompt_tokens'),
                                               ('actual_output_tokens', 'completion_tokens'))}
@@ -496,14 +530,15 @@ def _export(outdir: pathlib.Path, dest: pathlib.Path) -> int:
             'arm': call['arm'], 'request_sha256': intent['request_sha256'], 'origin': 'imported_real',
             'response_json': out['content'] or '',
             'metrics': {'provider': PROVIDER, 'model': call['model'],
-                        'model_revision': ('pinned' if pinned else 'alias-only') + ':' + call['model'],
+                        'model_revision': identifier or 'alias-only:' + call['model'],
                         'settings': {**SETTINGS, 'timeout_s': TIMEOUT_S},
                         'usage_evidence': 'provider response usage field (unverified)' if has_usage else None,
                         **tokens, 'actual_cached_input_tokens': None, 'retry_count': 0,
                         'trial_error': out['error'], 'model_latency_ms': None,
                         'end_to_end_latency_ms': None, 'cost_usd': None, 'cost_evidence': None,
                         'cpu_time_ns': None, 'peak_rss_bytes': None}}))
-    dest.write_text(''.join(line + '\n' for line in lines))
+    with dest.open('x', encoding='utf-8') as fh:  # exclusive create: never overwrites or follows a link
+        fh.write(''.join(line + '\n' for line in lines))
     return len(lines)
 
 

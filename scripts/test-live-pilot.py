@@ -180,8 +180,9 @@ class LiveTests(unittest.TestCase):
             live.run(f.client(), d, self.calls(1))
             out = live.Ledger(d / 'ledger.jsonl').of('outcome')[0]
             self.assertEqual((out['status'], out['usage']), (status, {}))
-            live.export(d, d / 'replay.jsonl')
-            m = json.loads((d / 'replay.jsonl').read_text())['metrics']
+            out = self.tmp / f'{mode}-replay.jsonl'
+            live.export(d, out)
+            m = json.loads(out.read_text())['metrics']
             self.assertIsNone(m['actual_input_tokens'])
             self.assertIsNone(m['usage_evidence'])
 
@@ -208,11 +209,69 @@ class LiveTests(unittest.TestCase):
         live.run(f.client(), self.tmp / 'u', self.calls(1))
         live.Ledger(self.tmp / 'u/ledger.jsonl').append(
             {'kind': 'intent', 'call_id': self.calls()[1]['call_id'], 'request_sha256': 'x'})
-        dest = self.tmp / 'u/replay.jsonl'
+        dest = self.tmp / 'u-replay.jsonl'
         self.assertEqual(live.export(self.tmp / 'u', dest), 2)
         rows = [json.loads(line) for line in dest.read_text().splitlines()]
         self.assertIn('unfinished', rows[1]['metrics']['trial_error'])
         self.assertTrue(all(r['metrics']['end_to_end_latency_ms'] is None for r in rows))
+
+    def test_only_a_well_formed_immutable_identifier_counts_as_a_pin(self):
+        sha = 'a' * 64
+        cases = [({'id': 'x', 'quantization': 'Q4_K_M'}, None),
+                 ({'id': 'x', 'digest': None}, None), ({'id': 'x', 'digest': ''}, None),
+                 ({'id': 'x', 'revision': ''}, None), ({'id': 'x', 'revision': None}, None),
+                 ({'id': 'x', 'revision': 'has space'}, None), ({'id': 'x', 'digest': 'abc'}, None),
+                 ({'id': 'x', 'sha256': 'Z' * 64}, None), ({'id': 'x', 'digest': 7}, None),
+                 ({'id': 'x', 'digest': sha, 'quantization': 'Q4'}, f'digest:{sha}'),
+                 ({'id': 'x', 'digest': 'sha256:' + sha}, f'digest:sha256:{sha}'),
+                 ({'id': 'x', 'revision': 'r1.2-beta'}, 'revision:r1.2-beta')]
+        for entry, expected in cases:
+            self.assertEqual(live.immutable_id(entry), expected, entry)
+        listing = json.dumps({'data': [{'id': live.MODEL_A, 'quantization': 'Q4'}, {'id': live.MODEL_B, 'digest': sha}]})
+        got = live.verify_models(listing.encode())
+        self.assertEqual((got[live.MODEL_A]['pinned'], got[live.MODEL_B]['pinned']), (False, True))
+
+    def test_export_preserves_the_actual_identifier_or_reports_alias_only(self):
+        sha = 'b' * 64
+        f = self.fake('ok', models={'data': [{'id': live.MODEL_A, 'quantization': 'Q4'}, {'id': live.MODEL_B, 'digest': sha}]})
+        live.run(f.client(), self.tmp / 'p', self.calls(5))
+        live.export(self.tmp / 'p', self.tmp / 'out.jsonl')
+        rows = [json.loads(line) for line in (self.tmp / 'out.jsonl').read_text().splitlines()]
+        revisions = {r['metrics']['model']: r['metrics']['model_revision'] for r in rows}
+        self.assertEqual(revisions, {live.MODEL_A: 'alias-only:' + live.MODEL_A, live.MODEL_B: f'digest:{sha}'})
+
+    def test_export_refuses_targets_that_alias_pilot_state_and_leaves_it_unchanged(self):
+        f = self.fake('ok')
+        run = self.tmp / 'e'
+        live.run(f.client(), run, self.calls(3))
+        live.BUDGET_MIRROR = self.tmp / 'mirror' / 'highwater.json'
+        live.Ledger(run / 'ledger.jsonl')  # state is complete; mirror written below
+        live._atomic_write(live.BUDGET_MIRROR, (run / 'highwater.json').read_text())
+        try:
+            files = ['ledger.jsonl', 'manifest.json', 'models.json', 'highwater.json']
+            before = {n: (run / n).read_bytes() for n in files}
+            mirror_before = live.BUDGET_MIRROR.read_bytes()
+            (self.tmp / 'link.jsonl').symlink_to(run / 'ledger.jsonl')
+            (self.tmp / 'dirlink').symlink_to(run)
+            existing = self.tmp / 'existing.jsonl'
+            existing.write_text('keep')
+            targets = [run / n for n in files] + [live.BUDGET_MIRROR, self.tmp / 'link.jsonl',
+                                                  self.tmp / 'dirlink' / 'ledger.jsonl', run / 'fresh.jsonl',
+                                                  existing, self.tmp / 'dangling.jsonl']
+            (self.tmp / 'dangling.jsonl').symlink_to(self.tmp / 'nowhere')
+            for target in targets:
+                with self.assertRaises(live.Refused, msg=str(target)):
+                    live.export(run, target)
+            self.assertEqual({n: (run / n).read_bytes() for n in files}, before)
+            self.assertEqual(live.BUDGET_MIRROR.read_bytes(), mirror_before)
+            self.assertEqual(existing.read_text(), 'keep')
+            self.assertFalse((run / 'run.lock').exists())
+            fresh = self.tmp / 'fresh-export.jsonl'
+            self.assertGreater(live.export(run, fresh), 0)  # a new file elsewhere still works
+            with self.assertRaises(live.Refused):
+                live.export(run, fresh)  # and is never overwritten
+        finally:
+            live.BUDGET_MIRROR = None
 
     def test_changed_plan_needs_new_directory(self):
         f = self.fake('ok')
