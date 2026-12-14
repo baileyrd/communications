@@ -466,6 +466,48 @@ class CliTests(unittest.TestCase):
         self.refused()  # unfinished call (rolled forward) still blocks resume ...
         self.assertEqual(json.loads(live.BUDGET_MIRROR.read_text()), self.mark())  # ... and the mirror caught up
 
+    def test_export_takes_the_run_lock_and_cannot_recover_under_a_live_run(self):
+        self.seeded(calls=1)
+        dest = self.tmp_dest = pathlib.Path(tempfile.mkdtemp()) / 'replay.jsonl'
+        with live.owned(live.RUN_DIR):  # a generation process holds the directory
+            with self.assertRaises(live.Refused):
+                live.export(live.RUN_DIR, dest)
+        self.assertFalse(dest.exists())
+        self.assertGreater(live.export(live.RUN_DIR, dest), 0)  # lock released afterwards
+        self.assertFalse((live.RUN_DIR / 'run.lock').exists())
+
+    def test_half_written_ledger_tail_is_replaced_by_the_pending_line(self):
+        self.seeded(calls=1)
+        real = live.Ledger._write_line
+
+        def torn(self, data):
+            if b'"kind":"intent"' not in data:
+                return real(self, data)
+            real(self, data[: len(data) // 2])  # half the record reaches the disk, no newline
+            raise OSError('simulated crash mid-write')
+        live.Ledger._write_line = torn
+        try:
+            self.refused()
+        finally:
+            live.Ledger._write_line = real
+        ledger = live.RUN_DIR / 'ledger.jsonl'
+        self.assertFalse(ledger.read_bytes().endswith(b'\n'))
+        pending = self.mark()['pending'].encode()
+        self.refused()  # recovery repairs the tail; the unfinished intent then blocks resume
+        lines, tail = live.read_ledger(ledger)
+        self.assertEqual((tail, pending in lines), (b'', True))
+        live.Ledger(ledger)  # the persisted bytes load cleanly
+        live.verify_budget(live.RUN_DIR)
+        self.assertEqual(sum(line == pending for line in lines), 1)  # exactly one copy
+
+    def test_unrecognised_ledger_tail_is_refused(self):
+        self.seeded(calls=2)
+        with (live.RUN_DIR / 'ledger.jsonl').open('ab') as fh:
+            fh.write(b'{"kind":"intent"')
+        self.refused()
+        live.MAX_CALLS = 6
+        self.refused()
+
     def test_probe_is_built_in_a_fresh_directory_and_replaced_binaries_are_not_used(self):
         live.build_probe = self.saved['build_probe']
         live.ROOT = self.saved['ROOT']  # the real crate; other tests point ROOT at a throwaway repo

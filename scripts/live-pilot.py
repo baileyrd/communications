@@ -155,6 +155,13 @@ def chain_state(lines: list[bytes]) -> dict:
             'uncertain': uncertain, 'unresolved': len(set(intents) - done)}
 
 
+def read_ledger(path: pathlib.Path) -> tuple[list[bytes], bytes]:
+    """(complete lines, trailing bytes after the last newline). A non-empty tail is an interrupted write."""
+    data = path.read_bytes() if path.exists() else b''
+    *lines, tail = data.split(b'\n')
+    return lines, tail
+
+
 def _append_bytes(path: pathlib.Path, data: bytes) -> None:
     with path.open('ab') as fh:
         fh.write(data)
@@ -173,7 +180,9 @@ class Ledger:
 
     def __init__(self, path: pathlib.Path):
         self.path = path
-        self.lines = path.read_bytes().split(b'\n')[:-1] if path.exists() else []
+        self.lines, tail = read_ledger(path)
+        if tail:
+            raise Refused('ledger ends with an incomplete record; verify_budget must recover it first')
         self.records = [json.loads(line) for line in self.lines]
 
     def _write_marks(self, mark: dict) -> None:
@@ -231,7 +240,7 @@ def verify_budget(outdir: pathlib.Path, need_mirror: bool = True) -> None:
     one pending record behind the newest checkpoint (rolled forward) and never ahead of it.
     """
     path = outdir / 'ledger.jsonl'
-    lines = path.read_bytes().split(b'\n')[:-1] if path.exists() else []
+    lines, tail = read_ledger(path)
     own = outdir / 'highwater.json'
     marks = {p: _load_mark(p) for p in (own, BUDGET_MIRROR) if p and p.exists()}
     if not lines and not marks and not any((outdir / n).exists() for n in ('manifest.json', 'models.json')):
@@ -244,10 +253,18 @@ def verify_budget(outdir: pathlib.Path, need_mirror: bool = True) -> None:
     top = max(marks.values(), key=lambda m: m['records'])
     top_state = {k: top[k] for k in STATE_KEYS}
     if len(lines) == top['records'] - 1 and top.get('pending'):
-        extended = lines + [top['pending'].encode()]
-        if chain_state(extended) == top_state:
-            _append_bytes(path, extended[-1] + b'\n')  # interrupted append: finish it
-            lines = extended
+        pending = top['pending'].encode()
+        extended = lines + [pending]
+        if chain_state(extended) == top_state and pending.startswith(tail):
+            if tail:  # half-written pending line: cut the fragment, then write the whole line
+                with path.open('r+b') as fh:
+                    fh.truncate(sum(len(line) + 1 for line in lines))
+                    fh.flush()
+                    os.fsync(fh.fileno())
+            _append_bytes(path, pending + b'\n')  # interrupted append: finish it
+            lines, tail = extended, b''
+    if tail:
+        raise Refused('ledger ends with bytes that are not a complete record or the pending checkpoint line')
     if len(lines) != top['records']:
         raise Refused(f'ledger has {len(lines)} records but the newest checkpoint proves {top["records"]}')
     for mark_path, mark in marks.items():
@@ -455,7 +472,11 @@ def _run(client: Client, outdir: pathlib.Path, calls: list[dict], cap: int, head
 
 def export(outdir: pathlib.Path, dest: pathlib.Path) -> int:
     """Ledger -> replay JSONL for `communications-probe golden replay` (imported_real)."""
-    verify_budget(outdir, need_mirror=False)
+    with owned(outdir, need_mirror=False):  # verification may recover; never concurrently with a run
+        return _export(outdir, dest)
+
+
+def _export(outdir: pathlib.Path, dest: pathlib.Path) -> int:
     manifest = json.loads((outdir / 'manifest.json').read_text())
     ledger = Ledger(outdir / 'ledger.jsonl')
     calls = {c['call_id']: c for c in plan(manifest['cases'])}
