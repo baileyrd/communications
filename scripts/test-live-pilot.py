@@ -99,10 +99,13 @@ class LiveTests(unittest.TestCase):
                 live.parse_endpoint(bad)
 
     def test_no_network_without_live_flag_or_reviewed_head(self):
+        def state():  # a checkout that has run discovery or a pilot already holds real state
+            return {p.name: p.read_bytes() for p in live.RUN_DIR.glob('*')} if live.RUN_DIR.exists() else None
+        before = state()
         self.assertEqual(live.main(['plan']), 0)
         self.assertEqual(live.main(['discover']), 1)
         self.assertEqual(live.main(['run', '--live']), 1)
-        self.assertFalse(live.RUN_DIR.exists())
+        self.assertEqual(state(), before)
 
     def test_discover_requires_both_exact_models(self):
         f = self.fake(models={'data': [{'id': live.MODEL_A}]})
