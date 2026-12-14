@@ -1,8 +1,9 @@
 # Live BaileyAi pilot runner — Mill Board #795 (phase 2)
 
 `scripts/live-pilot.py` (stdlib only) is the thin live runner for the owner-approved
-bounded pilot. **No live generation has been run: 0/150 attempts.** Tests use a local
-fake server only; CI never reaches a real endpoint.
+bounded pilot. It was run once on 2026-12-14 and used all 150 attempts; see
+[results](LIVE-PILOT-RESULTS.md). Tests use a local fake server only; CI never reaches a
+real endpoint.
 
 ## Access check (phase 1)
 One metadata GET to `http://192.168.10.104:8080/v1/models` from the Claude Code cloud
