@@ -39,6 +39,18 @@ main stage will apply.
 A run is bound to the exact reviewed commit it started on: the commit is recorded in the manifest,
 and a resume on any other commit, or on a manifest without one, is refused inside the run lock
 before any replay, model-list read or call.
+`rebind-head --from-head OLD --reviewed-head NEW` (offline) moves a run to a later reviewed commit, but only
+across commits that changed nothing except the runner, its tests and these notes, and only if the
+runner is syntactically identical in both commits everywhere except the identity and rebind mechanics
+themselves. `run` and `main`, the call loop and its CLI, are compared after removing exactly the
+reviewed plumbing (the stable-identity wrapper, and the rebind-head action, argument and choice), so their
+gates and dispatch are pinned too: the probe build, request building, plan, settings,
+calibration rules and call cap are pinned, imports may only be added, and
+every request already in the ledger still renders to the same digest. The move is one appended ledger
+record, and the binding is derived from the ledger, so an interrupted rebind cannot half-apply.
+
+On resume the model list is compared without its `created` clock and loaded/unloaded `status`,
+which change between reads of the same models. Any other change in what the server exposes refuses.
 
 Temperature 0, `max_tokens` 8192, 900 s timeout, no retries. Calls are grouped by model, two swaps
 a stage. An unknown outcome stops the run for good. A sender that fails cleanly leaves its

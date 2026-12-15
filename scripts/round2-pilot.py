@@ -7,6 +7,7 @@ checkpoint, the exclusive lock, no retries, and the reviewed-head gate. It has i
 directory and its own cap. No network without `--live` and the reviewed head.
 """
 import argparse
+import ast
 import importlib.util
 import json
 import re
@@ -130,6 +131,162 @@ def provenance() -> dict:
     return {'probe_sha256': live.digest(live.PROBE.read_bytes()), 'requests_sha256': fixed}
 
 
+# What a model-list entry may differ in between two reads of the same models: the server's clock
+# and whether the model is loaded right now. Everything else must match for a run to resume.
+VOLATILE_ENTRY_FIELDS = ('created', 'status')
+
+
+def stable_identity(models: dict) -> dict:
+    return {alias: {**info, 'entry': {k: v for k, v in info['entry'].items()
+                                      if k not in VOLATILE_ENTRY_FIELDS}}
+            for alias, info in models.items()}
+
+
+# A rebind may only cross commits that change these files: the runner, its tests and its notes.
+# Request rendering (round2/, fixtures/, the probe) must be byte-identical, and the manifest's
+# request provenance is still compared on resume.
+REBIND_ALLOWED = ('scripts/round2-pilot.py', 'scripts/test-round2-pilot.py', 'docs/ROUND2.md')
+# Inside the runner, everything else is pinned: request building, the probe build, the plan, the
+# settings, the calibration rules and the budget policy must be syntactically identical in both
+# commits. Only the mechanics that this file describes may differ between them.
+REBIND_MAY_DIFFER = {'VOLATILE_ENTRY_FIELDS', 'stable_identity', 'REBIND_ALLOWED', 'REBIND_MAY_DIFFER',
+                     'FULL_HEAD', 'pinned_surface', 'effective_head', 'verify_recorded_requests',
+                     'rebind', 'bind_head', 'REBIND_PLUMBING', '_WithoutRebindPlumbing'}
+# The call loop and the CLI that gate and dispatch calls are pinned too. They are compared after
+# removing exactly the reviewed plumbing: the stable-identity wrapper in `run`, and the rebind-head
+# action, its argument and its choice in `main`.
+REBIND_PLUMBING = ('run', 'main')
+FULL_HEAD = re.compile(r'[0-9a-f]{40}')
+
+
+class _WithoutRebindPlumbing(ast.NodeTransformer):
+    def visit_Call(self, node):
+        if isinstance(node.func, ast.Name) and node.func.id == 'stable_identity' and len(node.args) == 1:
+            return self.visit(node.args[0])
+        return self.generic_visit(node)
+
+    def visit_If(self, node):
+        node = self.generic_visit(node)
+        test = node.test
+        if (isinstance(test, ast.Compare) and isinstance(test.left, ast.Attribute)
+                and test.left.attr == 'action' and len(test.comparators) == 1
+                and isinstance(test.comparators[0], ast.Constant)
+                and test.comparators[0].value == 'rebind-head'):
+            return node.orelse  # the rest of the chain takes the branch's place
+        return node
+
+    def visit_Expr(self, node):
+        call = node.value
+        if (isinstance(call, ast.Call) and isinstance(call.func, ast.Attribute) and call.func.attr == 'add_argument'
+                and call.args and isinstance(call.args[0], ast.Constant) and call.args[0].value == '--from-head'):
+            return None
+        return self.generic_visit(node)
+
+    def visit_List(self, node):
+        node = self.generic_visit(node)
+        if node.elts and all(isinstance(e, ast.Constant) and isinstance(e.value, str) for e in node.elts):
+            node.elts = [e for e in node.elts if e.value != 'rebind-head']
+        return node
+
+
+def pinned_surface(source: str) -> dict:
+    """Every top-level definition of a runner source that a rebind may not change, by name.
+
+    Imports may only be added. Names on REBIND_MAY_DIFFER are the reviewed identity and rebind
+    mechanics, and are left out.
+    """
+    surface, unnamed, imports = {}, [], set()
+    for node in ast.parse(source).body:
+        if isinstance(node, (ast.Import, ast.ImportFrom)):
+            imports.add(ast.dump(node))
+        elif isinstance(node, (ast.FunctionDef, ast.ClassDef)):
+            if node.name in REBIND_PLUMBING:
+                surface[node.name] = ast.dump(_WithoutRebindPlumbing().visit(node))
+            elif node.name not in REBIND_MAY_DIFFER:
+                surface[node.name] = ast.dump(node)
+        elif isinstance(node, (ast.Assign, ast.AnnAssign)):
+            targets = node.targets if isinstance(node, ast.Assign) else [node.target]
+            names = [ast.dump(t) if not isinstance(t, ast.Name) else t.id for t in targets]
+            if not any(n in REBIND_MAY_DIFFER for n in names):
+                surface['assign:' + ','.join(names)] = ast.dump(node)
+        else:
+            unnamed.append(ast.dump(node))
+    surface['unnamed'] = sorted(unnamed)
+    surface['imports'] = imports
+    return surface
+
+
+def effective_head(manifest: dict, ledger: 'live.Ledger') -> str:
+    """The head a run is bound to: where it started, moved along its durable rebind records.
+
+    The ledger is the record of truth, so an interrupted rebind can never leave the manifest and
+    the binding disagreeing.
+    """
+    current = manifest.get('head')
+    for record in ledger.of('rebind'):
+        if record.get('from') != current:
+            raise Refused('the rebind records do not form a chain from the head the run started on')
+        current = record.get('to')
+    return current
+
+
+def verify_recorded_requests(ledger: 'live.Ledger') -> None:
+    """Every request already sent must render to the same bytes under the code now checked out."""
+    calls = {c['call_id']: c for c in plan('main')}
+    for intent in ledger.of('intent'):
+        call = calls.get(intent['call_id'])
+        if call is None:
+            raise Refused(f"unplanned call in the ledger: {intent['call_id']}")
+        message = None
+        if 'needs' in call:
+            sent = ledger.outcome(call['needs'])
+            message = sent['content'] if sent else None
+        rendered = request_bytes(call['case'], call['role'], call['arm'], message)
+        if live.digest(rendered) != intent['request_sha256']:
+            raise Refused(f"{intent['call_id']} would now render a different request")
+
+
+def rebind(outdir: pathlib.Path, old: str, new: str, root: pathlib.Path = None, verify: bool = True) -> list[str]:
+    """Offline: move a run to a later reviewed commit that changed only runner code and notes."""
+    root = root or live.ROOT
+    if not all(isinstance(h, str) and FULL_HEAD.fullmatch(h) for h in (old, new)):
+        raise Refused('rebind needs two full 40-character heads')
+    with live.owned(outdir):
+        path = outdir / 'manifest.json'
+        if not path.exists() or not (outdir / 'ledger.jsonl').exists():
+            raise Refused('no run to rebind')
+        ledger = live.Ledger(outdir / 'ledger.jsonl')
+        ledger.check_resumable()
+        current = effective_head(json.loads(path.read_text()), ledger)
+        if current != old:
+            raise Refused(f'the run is bound to {str(current)[:12]}, not {old[:12]}')
+        if old == new:
+            raise Refused('already bound to that head')
+        if live._git('merge-base', '--is-ancestor', old, new, root=root).returncode:
+            raise Refused('the new head does not descend from the head the run is bound to')
+        diff = live._git('diff', '--name-only', '-z', old, new, root=root)
+        if diff.returncode:
+            raise Refused('cannot compare the two heads')
+        files = [f for f in diff.stdout.decode().split('\0') if f]
+        foreign = [f for f in files if f not in REBIND_ALLOWED]
+        if foreign:
+            raise Refused(f'those commits change more than the runner and its notes: {foreign[:5]}')
+        shown = [live._git('show', f'{h}:scripts/round2-pilot.py', root=root) for h in (old, new)]
+        if any(p.returncode for p in shown):
+            raise Refused('cannot read the runner at one of the heads')
+        before, after = (pinned_surface(p.stdout.decode()) for p in shown)
+        if not before.pop('imports') <= after.pop('imports'):
+            raise Refused('the runner dropped or changed an import')
+        changed = sorted(k for k in before.keys() | after.keys() if before.get(k) != after.get(k))
+        if changed:
+            raise Refused(f'pinned runner code differs between the heads: {changed}')
+        if verify:
+            verify_recorded_requests(ledger)
+        # One appended record is the whole move, so an interrupted rebind cannot half-apply.
+        ledger.append({'kind': 'rebind', 'from': old, 'to': new, 'files': files, 'at': time.time()})
+        return files
+
+
 def bind_head(outdir: pathlib.Path, head: str) -> None:
     """A run belongs to the exact reviewed commit it started on; refuse anything else on resume.
 
@@ -143,13 +300,13 @@ def bind_head(outdir: pathlib.Path, head: str) -> None:
             raise Refused('the ledger exists but the manifest is missing; not rebinding the run')
         return
     try:
-        bound = json.loads(path.read_text()).get('head')
+        bound = effective_head(json.loads(path.read_text()), live.Ledger(outdir / 'ledger.jsonl'))
     except ValueError as exc:
         raise Refused(f'manifest is unreadable: {exc}')
     if not isinstance(bound, str) or not re.fullmatch(r'[0-9a-f]{40}', bound):
         raise Refused('the manifest does not record the head this run started on; not resuming')
     if bound != head:
-        raise Refused(f'this run started on {bound[:12]}; refusing to resume on {head[:12]}')
+        raise Refused(f'this run is bound to {bound[:12]}; refusing to resume on {head[:12]}')
 
 
 def run(client, outdir: pathlib.Path, stage: str, head: str = None) -> int:
@@ -169,7 +326,7 @@ def run(client, outdir: pathlib.Path, stage: str, head: str = None) -> int:
             for key in ('plan_sha256', 'settings', 'timeout_s'):
                 if old[key] != manifest[key]:
                     raise Refused(f'{key} differs from the existing run')
-            if old['models']['models'] != identity['models']:
+            if stable_identity(old['models']['models']) != stable_identity(identity['models']):
                 raise Refused('exposed model identity changed since the run began; not resuming')
             if old['provenance']['requests_sha256'] != manifest['provenance']['requests_sha256']:
                 raise Refused('the probe now renders different requests than at the start of the run')
@@ -295,9 +452,10 @@ def export(outdir: pathlib.Path, dest: pathlib.Path) -> int:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument('action', choices=['plan', 'run', 'calibration-score', 'export', 'adopt'])
+    ap.add_argument('action', choices=['plan', 'run', 'calibration-score', 'export', 'adopt', 'rebind-head'])
     ap.add_argument('--stage', choices=['calibration', 'main'])
     ap.add_argument('--live', action='store_true', help='allow network access')
+    ap.add_argument('--from-head', help='rebind-head: the head the run is currently bound to')
     ap.add_argument('--reviewed-head', help='exact reviewed git head required for live runs')
     ap.add_argument('--out', type=pathlib.Path, help='export destination')
     args = ap.parse_args(argv)
@@ -306,6 +464,13 @@ def main(argv=None) -> int:
             cal, full = plan('calibration'), plan('main')
             print(f'calibration {len(cal)} calls, main {len(full) - len(cal)} more, total {len(full)} '
                   f'(cap {MAX_CALLS}); no network')
+        elif args.action == 'rebind-head':
+            if not (args.from_head and args.reviewed_head):
+                raise Refused('rebind-head needs --from-head and --reviewed-head')
+            live.gate(args.reviewed_head)
+            build_probe()
+            live.gate(args.reviewed_head)
+            print('rebound; files changed:', rebind(live.RUN_DIR, args.from_head, args.reviewed_head))
         elif args.action == 'adopt':
             live.adopt(live.RUN_DIR)
         elif args.action == 'export':
