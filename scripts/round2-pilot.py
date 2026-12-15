@@ -9,6 +9,7 @@ directory and its own cap. No network without `--live` and the reviewed head.
 import argparse
 import importlib.util
 import json
+import re
 import pathlib
 import random
 import subprocess
@@ -129,16 +130,37 @@ def provenance() -> dict:
     return {'probe_sha256': live.digest(live.PROBE.read_bytes()), 'requests_sha256': fixed}
 
 
+def bind_head(outdir: pathlib.Path, head: str) -> None:
+    """A run belongs to the exact reviewed commit it started on; refuse anything else on resume.
+
+    Runs inside the run lock, before any replay, provider discovery or appended attempt.
+    """
+    if not isinstance(head, str) or not re.fullmatch(r'[0-9a-f]{40}', head):
+        raise Refused('a full 40-character reviewed head is required')
+    path = outdir / 'manifest.json'
+    if not path.exists():
+        return
+    try:
+        bound = json.loads(path.read_text()).get('head')
+    except ValueError as exc:
+        raise Refused(f'manifest is unreadable: {exc}')
+    if not isinstance(bound, str) or not re.fullmatch(r'[0-9a-f]{40}', bound):
+        raise Refused('the manifest does not record the head this run started on; not resuming')
+    if bound != head:
+        raise Refused(f'this run started on {bound[:12]}; refusing to resume on {head[:12]}')
+
+
 def run(client, outdir: pathlib.Path, stage: str, head: str = None) -> int:
     with live.owned(outdir):
         if (outdir / 'manifest.json').exists() and not (outdir / 'ledger.jsonl').exists():
             raise Refused('manifest exists but the ledger is missing; the budget cannot be verified')
+        bind_head(outdir, head)
         if stage == 'main':
             check_calibration(outdir)
         identity = live._discover(client, outdir)
         manifest = {'plan_sha256': live.digest(live.dumps([plan('calibration'), plan('main')]).encode()),
                     'cap': MAX_CALLS, 'settings': SETTINGS, 'timeout_s': TIMEOUT_S, 'models': identity,
-                    'provider': live.PROVIDER, 'provenance': provenance()}
+                    'provider': live.PROVIDER, 'provenance': provenance(), 'head': head}
         path = outdir / 'manifest.json'
         if path.exists():
             old = json.loads(path.read_text())
@@ -208,6 +230,28 @@ def score(lines: list[str]) -> list[dict]:
         return [json.loads(line) for line in out.read_text().splitlines()]
 
 
+def calibration_report(rows: list[dict]) -> dict:
+    """One eligibility rule for both the printed report and the main-stage gate.
+
+    Only well-formed structured answers count: a malformed reply says nothing about difficulty.
+    """
+    answered = [r['score'] for r in rows if r['score']]
+    valid = [s for s in answered if s['valid_structured_response']]
+    expected = sum(s['expected_assertions'] for s in valid)
+    accuracy = sum(s['correct_assertions'] for s in valid) / expected if expected else None
+    report = {'valid': len(valid), 'malformed': len(answered) - len(valid),
+              'no_answer': len(rows) - len(answered), 'minimum': MIN_SCORED, 'accuracy': accuracy}
+    if len(valid) < MIN_SCORED:
+        report['decision'] = (f"refuse: only {len(valid)} well-formed answers; need {MIN_SCORED} "
+                              'to judge difficulty (too few)')
+    elif accuracy >= TOO_EASY:
+        report['decision'] = (f'refuse: calibration scored {accuracy:.1%} of assertions; the cases are '
+                              'too easy. Harden them and get a new approval')
+    else:
+        report['decision'] = 'proceed'
+    return report
+
+
 def check_calibration(outdir: pathlib.Path) -> float:
     """The main stage needs a finished calibration that was not too easy.
 
@@ -222,17 +266,11 @@ def check_calibration(outdir: pathlib.Path) -> float:
              if c['call_id'] not in outcomes and outcomes.get(c.get('needs'), 'ok') == 'ok']
     if unrun:
         raise Refused(f'calibration is unfinished ({len(unrun)} calls not made)')
-    # A malformed reply says nothing about difficulty, so it neither counts toward the minimum
-    # nor lowers the accuracy.
-    scores = [r['score'] for r in score(replay_lines(outdir, 'calibration'))
-              if r['score'] and r['score']['valid_structured_response']]
-    if len(scores) < MIN_SCORED:
-        raise Refused(f'only {len(scores)} calibration answers could be scored; too few to judge difficulty')
-    accuracy = sum(s['correct_assertions'] for s in scores) / sum(s['expected_assertions'] for s in scores)
-    if accuracy >= TOO_EASY:
-        raise Refused(f'calibration scored {accuracy:.1%} of assertions; the cases are too easy. '
-                      'Harden them and get a new approval')
-    return accuracy
+    rows = [r for r in score(replay_lines(outdir, 'calibration')) if r['role'] == 'receiver']
+    report = calibration_report(rows)
+    if report['decision'] != 'proceed':
+        raise Refused(report['decision'])
+    return report['accuracy']
 
 
 def export(outdir: pathlib.Path, dest: pathlib.Path) -> int:
@@ -267,9 +305,15 @@ def main(argv=None) -> int:
             build_probe()
             rows = score(replay_lines(live.RUN_DIR, 'calibration'))
             for group in ('direct', 'prose'):
-                scored = [r['score'] for r in rows if r['arm'] == group and r['score']]
+                scored = [r['score'] for r in rows
+                          if r['arm'] == group and r['score'] and r['score']['valid_structured_response']]
                 print(group, sum(s['correct_assertions'] for s in scored), '/',
-                      sum(s['expected_assertions'] for s in scored), 'assertions')
+                      sum(s['expected_assertions'] for s in scored), 'assertions (well-formed answers only)')
+            report = calibration_report([r for r in rows if r['role'] == 'receiver'])
+            acc = 'n/a' if report['accuracy'] is None else f"{report['accuracy']:.1%}"
+            print(f"well-formed {report['valid']}, malformed {report['malformed']}, no answer "
+                  f"{report['no_answer']} (minimum {report['minimum']}); accuracy {acc}")
+            print('main stage:', report['decision'])
         else:
             if not (args.live and args.stage and args.reviewed_head):
                 raise Refused('run needs --live, --stage and --reviewed-head')

@@ -21,6 +21,9 @@ live.BUDGET_MIRROR = None  # tests never write outside their temp dirs
 SUITE = {c['id']: c for c in json.loads((live.ROOT / 'fixtures/golden/round2-suite.json').read_text())['cases']}
 
 
+A, B = 'a' * 40, 'b' * 40
+
+
 def perfect(case):
     c = SUITE[case]
     assertions = [dict(id=f['id'], subject=f['subject'], predicate=f['relation'], object=f['value'],
@@ -37,8 +40,9 @@ def perfect(case):
 class Fake:
     """Senders echo a marker; receivers answer perfectly, with nothing right, or malformed."""
 
-    def __init__(self, right=True, sender_status=200, malformed=False):
-        self.right, self.sender_status, self.posts = right, sender_status, []
+    def __init__(self, right=True, sender_status=200, malformed=False, malformed_receivers=0):
+        self.right, self.sender_status, self.posts, self.gets = right, sender_status, [], 0
+        self.bad_left = malformed_receivers
         fake = self
         questions = {json.dumps([q['prompt'] for q in c['questions']]): case for case, c in SUITE.items()}
 
@@ -47,6 +51,7 @@ class Fake:
                 pass
 
             def do_GET(self):
+                fake.gets += 1
                 self.send_response(200)
                 self.end_headers()
                 self.wfile.write(json.dumps({'data': [{'id': r2.A}, {'id': r2.B}]}).encode())
@@ -62,7 +67,8 @@ class Fake:
                     case = questions[json.dumps([q['prompt'] for q in asked])]
                     reply = perfect(case) if fake.right else json.dumps(
                         dict(json.loads(perfect(case)), reconstruction=[]))
-                    if malformed:
+                    if malformed or fake.bad_left > 0:
+                        fake.bad_left -= 1
                         reply = '{}'
                 self.send_response(status)
                 self.end_headers()
@@ -109,11 +115,11 @@ class Round2Tests(unittest.TestCase):
 
     def test_hard_run_completes_both_stages_and_hands_over_the_message(self):
         fake = self.fake(right=False)
-        self.assertEqual(r2.run(fake.client, self.tmp, 'calibration'), 24)
-        self.assertEqual(r2.run(fake.client, self.tmp, 'main'), 168)
+        self.assertEqual(r2.run(fake.client, self.tmp, 'calibration', A), 24)
+        self.assertEqual(r2.run(fake.client, self.tmp, 'main', A), 168)
         self.assertEqual(len(fake.posts), 168)
         self.assertNotIn('/home/', (self.tmp / 'ledger.jsonl').read_text())
-        self.assertEqual(r2.run(fake.client, self.tmp, 'main'), 168)
+        self.assertEqual(r2.run(fake.client, self.tmp, 'main', A), 168)
         self.assertEqual(len(fake.posts), 168)  # nothing is sent twice
         rows = r2.score(r2.replay_lines(self.tmp))
         self.assertEqual(len(rows), 168)
@@ -126,34 +132,70 @@ class Round2Tests(unittest.TestCase):
     def test_main_needs_calibration_that_is_not_too_easy(self):
         fake = self.fake(right=True)
         with self.assertRaises(live.Refused):
-            r2.run(fake.client, self.tmp, 'main')
+            r2.run(fake.client, self.tmp, 'main', A)
         self.assertEqual(len(fake.posts), 0)
-        r2.run(fake.client, self.tmp, 'calibration')
+        r2.run(fake.client, self.tmp, 'calibration', A)
         with self.assertRaisesRegex(live.Refused, 'too easy'):
-            r2.run(fake.client, self.tmp, 'main')
+            r2.run(fake.client, self.tmp, 'main', A)
         self.assertEqual(len(fake.posts), 24)
 
     def test_malformed_answers_do_not_count_as_a_hard_calibration(self):
         fake = self.fake(malformed=True)
-        r2.run(fake.client, self.tmp, 'calibration')
+        r2.run(fake.client, self.tmp, 'calibration', A)
         with self.assertRaisesRegex(live.Refused, 'too few'):
-            r2.run(fake.client, self.tmp, 'main')
+            r2.run(fake.client, self.tmp, 'main', A)
         self.assertEqual(len(fake.posts), 24)
+
+    def calibration_report(self, fake):
+        r2.run(fake.client, self.tmp, 'calibration', A)
+        rows = [r for r in r2.score(r2.replay_lines(self.tmp, 'calibration')) if r['role'] == 'receiver']
+        return r2.calibration_report(rows)
+
+    def test_report_and_gate_share_one_rule_for_mixed_answers(self):
+        report = self.calibration_report(self.fake(right=False, malformed_receivers=6))
+        self.assertEqual((report['valid'], report['malformed'], report['no_answer']), (10, 6, 0))
+        self.assertIn('too few', report['decision'])
+        with self.assertRaisesRegex(live.Refused, 'only 10 well-formed'):
+            r2.run(self.fakes[-1].client, self.tmp, 'main', A)
+        self.assertEqual(len(self.fakes[-1].posts), 24)
+
+    def test_enough_valid_answers_proceed_and_malformed_ones_do_not_lower_accuracy(self):
+        report = self.calibration_report(self.fake(right=False, malformed_receivers=3))
+        self.assertEqual((report['valid'], report['malformed']), (13, 3))
+        self.assertEqual((report['accuracy'], report['decision']), (0.0, 'proceed'))
+
+    def test_resume_is_bound_to_the_head_the_run_started_on(self):
+        fake = self.fake(right=False)
+        r2.run(fake.client, self.tmp, 'calibration', A)
+        before = {n: (self.tmp / n).read_bytes() for n in ('manifest.json', 'ledger.jsonl')}
+        gets, posts = fake.gets, len(fake.posts)
+        for head in (B, None, 'abc'):
+            with self.assertRaises(live.Refused):
+                r2.run(fake.client, self.tmp, 'main', head)
+        self.assertEqual((fake.gets, len(fake.posts)), (gets, posts))  # no metadata, no model calls
+        self.assertEqual(before, {n: (self.tmp / n).read_bytes() for n in before})
+        manifest = json.loads((self.tmp / 'manifest.json').read_text())
+        for broken in ({k: v for k, v in manifest.items() if k != 'head'}, {**manifest, 'head': 'zz'}):
+            (self.tmp / 'manifest.json').write_text(json.dumps(broken))
+            with self.assertRaisesRegex(live.Refused, 'does not record'):
+                r2.run(fake.client, self.tmp, 'main', A)
+        (self.tmp / 'manifest.json').write_text(json.dumps(manifest))
+        self.assertEqual(r2.run(fake.client, self.tmp, 'main', A), 168)  # same head still resumes
 
     def test_failed_sender_skips_its_receiver(self):
         fake = self.fake(sender_status=500)
-        self.assertEqual(r2.run(fake.client, self.tmp, 'calibration'), 16)
+        self.assertEqual(r2.run(fake.client, self.tmp, 'calibration', A), 16)
         rows = r2.score(r2.replay_lines(self.tmp, 'calibration'))
         self.assertEqual(len(rows), 24)
         self.assertEqual(sum(r['metrics']['trial_error'] == 'sender failed; receiver not called' for r in rows), 8)
         with self.assertRaisesRegex(live.Refused, 'too few'):
-            r2.run(fake.client, self.tmp, 'main')
+            r2.run(fake.client, self.tmp, 'main', A)
 
     def test_cap_holds(self):
         saved, r2.MAX_CALLS = r2.MAX_CALLS, 5
         try:
             with self.assertRaisesRegex(live.Refused, 'cap'):
-                r2.run(self.fake().client, self.tmp, 'calibration')
+                r2.run(self.fake().client, self.tmp, 'calibration', A)
         finally:
             r2.MAX_CALLS = saved
         self.assertEqual(len(self.fakes[-1].posts), 5)

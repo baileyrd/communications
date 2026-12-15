@@ -33,6 +33,12 @@ untouched.
 the main stage. The main stage is refused if calibration answers get 95% or more of assertions
 right, or if fewer than 12 of the 16 answers are well-formed structured responses. Malformed
 answers are left out of that percentage.
+`calibration-score` prints the same counts (well-formed, malformed, no answer) and the same decision the
+main stage will apply.
+
+A run is bound to the exact reviewed commit it started on: the commit is recorded in the manifest,
+and a resume on any other commit, or on a manifest without one, is refused inside the run lock
+before any replay, model-list read or call.
 
 Temperature 0, `max_tokens` 8192, 900 s timeout, no retries. Calls are grouped by model, two swaps
 a stage. An unknown outcome stops the run for good. A sender that fails cleanly leaves its
