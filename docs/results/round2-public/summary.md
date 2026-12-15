@@ -37,4 +37,4 @@ A direction pairs a fixed sender with a fixed receiver, so sender and receiver e
 ## Decision rules (set before the run)
 
 - JSON beats prose if it gets at least 10 points more assertions right: +33.3 points, yes.
-- Compact beats JSON if within 5 points and at least 20% fewer bytes: -65.0 points, no.
+- Compact beats JSON if within 5 points and its message plus grammar is at least 20% fewer bytes: -65.0 points, 62.0% fewer mean bytes (1485 against 3909), no.

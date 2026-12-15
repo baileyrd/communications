@@ -68,11 +68,16 @@ def build(rows) -> str:
                    f"{f'{sum(parses)}/{len(parses)}' if parses else 'not checkable'} | "
                    f"{round(st.mean(r['metrics']['actual_output_tokens'] for r in s))} |")
     j, p, c = (agg(receivers(rows, a))['assertions'] for a in ('json', 'prose', 'compact'))
+    size = {arm: st.mean(r['message_bytes'] + r['legend_bytes'] for r in rows
+                         if r['role'] == 'sender' and r['arm'] == arm) for arm in ('json', 'compact')}
+    saved = 1 - size['compact'] / size['json']
+    wins = abs(c - j) <= 0.05 and saved >= 0.20
     out += ['', '## Decision rules (set before the run)', '',
             f'- JSON beats prose if it gets at least 10 points more assertions right: {(j - p) * 100:+.1f} points, '
             f"{'yes' if j - p >= 0.10 else 'no'}.",
-            f'- Compact beats JSON if within 5 points and at least 20% fewer bytes: {(c - j) * 100:+.1f} points, '
-            f"{'yes' if abs(c - j) <= 0.05 else 'no'}.", '']
+            f'- Compact beats JSON if within 5 points and its message plus grammar is at least 20% fewer bytes: '
+            f'{(c - j) * 100:+.1f} points, {saved:.1%} fewer mean bytes ({size["compact"]:.0f} against '
+            f'{size["json"]:.0f}), {"yes" if wins else "no"}.', '']
     return '\n'.join(out)
 
 
