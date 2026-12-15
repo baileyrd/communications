@@ -139,6 +139,8 @@ def bind_head(outdir: pathlib.Path, head: str) -> None:
         raise Refused('a full 40-character reviewed head is required')
     path = outdir / 'manifest.json'
     if not path.exists():
+        if (outdir / 'ledger.jsonl').exists():
+            raise Refused('the ledger exists but the manifest is missing; not rebinding the run')
         return
     try:
         bound = json.loads(path.read_text()).get('head')
@@ -252,24 +254,31 @@ def calibration_report(rows: list[dict]) -> dict:
     return report
 
 
-def check_calibration(outdir: pathlib.Path) -> float:
-    """The main stage needs a finished calibration that was not too easy.
-
-    A call that failed cleanly is not retried and does not block; an unrun or uncertain call does.
-    """
+def assess_calibration(outdir: pathlib.Path) -> dict:
+    """The decision the main stage will apply, for the printed report and the gate alike."""
     if not (outdir / 'ledger.jsonl').exists():
-        raise Refused('run the calibration stage first')
+        return {'decision': 'refuse: run the calibration stage first', 'pending': None}
     ledger = live.Ledger(outdir / 'ledger.jsonl')
-    ledger.check_resumable()
+    try:
+        ledger.check_resumable()
+    except Refused as exc:
+        return {'decision': f'refuse: {exc}', 'pending': None}
+    # A call that failed cleanly is not retried and does not block; an unrun or uncertain call does.
     outcomes = {r['call_id']: r['status'] for r in ledger.of('outcome')}
-    unrun = [c for c in plan('calibration')
-             if c['call_id'] not in outcomes and outcomes.get(c.get('needs'), 'ok') == 'ok']
-    if unrun:
-        raise Refused(f'calibration is unfinished ({len(unrun)} calls not made)')
+    pending = [c for c in plan('calibration')
+               if c['call_id'] not in outcomes and outcomes.get(c.get('needs'), 'ok') == 'ok']
     rows = [r for r in score(replay_lines(outdir, 'calibration')) if r['role'] == 'receiver']
-    report = calibration_report(rows)
+    report = {**calibration_report(rows), 'pending': len(pending)}
+    if pending:
+        report['decision'] = f'refuse: calibration is unfinished ({len(pending)} calls not made)'
+    return report
+
+
+def check_calibration(outdir: pathlib.Path) -> float:
+    """The main stage needs a finished calibration that was not too easy."""
+    report = assess_calibration(outdir)
     if report['decision'] != 'proceed':
-        raise Refused(report['decision'])
+        raise Refused(report['decision'].removeprefix('refuse: '))
     return report['accuracy']
 
 
@@ -309,10 +318,12 @@ def main(argv=None) -> int:
                           if r['arm'] == group and r['score'] and r['score']['valid_structured_response']]
                 print(group, sum(s['correct_assertions'] for s in scored), '/',
                       sum(s['expected_assertions'] for s in scored), 'assertions (well-formed answers only)')
-            report = calibration_report([r for r in rows if r['role'] == 'receiver'])
-            acc = 'n/a' if report['accuracy'] is None else f"{report['accuracy']:.1%}"
-            print(f"well-formed {report['valid']}, malformed {report['malformed']}, no answer "
-                  f"{report['no_answer']} (minimum {report['minimum']}); accuracy {acc}")
+            report = assess_calibration(live.RUN_DIR)
+            if report['pending'] is not None:
+                acc = 'n/a' if report['accuracy'] is None else f"{report['accuracy']:.1%}"
+                print(f"well-formed {report['valid']}, malformed {report['malformed']}, no answer "
+                      f"{report['no_answer']}, not yet made {report['pending']} "
+                      f"(minimum {report['minimum']}); accuracy {acc}")
             print('main stage:', report['decision'])
         else:
             if not (args.live and args.stage and args.reviewed_head):

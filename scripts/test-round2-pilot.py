@@ -182,6 +182,30 @@ class Round2Tests(unittest.TestCase):
         (self.tmp / 'manifest.json').write_text(json.dumps(manifest))
         self.assertEqual(r2.run(fake.client, self.tmp, 'main', A), 168)  # same head still resumes
 
+    def test_missing_manifest_with_attempts_is_not_rebound(self):
+        fake = self.fake(right=False)
+        r2.run(fake.client, self.tmp, 'calibration', A)
+        (self.tmp / 'manifest.json').unlink()
+        ledger, gets, posts = (self.tmp / 'ledger.jsonl').read_bytes(), fake.gets, len(fake.posts)
+        with self.assertRaisesRegex(live.Refused, 'manifest is missing'):
+            r2.run(fake.client, self.tmp, 'calibration', B)
+        self.assertFalse((self.tmp / 'manifest.json').exists())
+        self.assertEqual((ledger, fake.gets, len(fake.posts)), ((self.tmp / 'ledger.jsonl').read_bytes(), gets, posts))
+
+    def test_printed_decision_matches_the_gate_for_unfinished_calibration(self):
+        fake = self.fake(right=False)
+        saved, r2.MAX_CALLS = r2.MAX_CALLS, 20
+        try:
+            with self.assertRaisesRegex(live.Refused, 'cap'):
+                r2.run(fake.client, self.tmp, 'calibration', A)
+        finally:
+            r2.MAX_CALLS = saved
+        report = r2.assess_calibration(self.tmp)
+        self.assertGreater(report['pending'], 0)
+        self.assertIn('unfinished', report['decision'])
+        with self.assertRaisesRegex(live.Refused, 'unfinished'):
+            r2.check_calibration(self.tmp)
+
     def test_failed_sender_skips_its_receiver(self):
         fake = self.fake(sender_status=500)
         self.assertEqual(r2.run(fake.client, self.tmp, 'calibration', A), 16)
