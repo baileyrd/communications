@@ -1,0 +1,146 @@
+{
+  "cap": 192,
+  "head": "e5398456e7893b5fc66fc18d55dee1e4dd71ae3a",
+  "models": {
+    "listing_sha256": "374c733424626b47549b9a9f42a6cc2ab15ff36c7ded5a777a4d715b7b01aec1",
+    "models": {
+      "gpt-oss-120b": {
+        "entry": {
+          "architecture": {
+            "input_modalities": [
+              "text"
+            ],
+            "modality": "text->text",
+            "output_modalities": [
+              "text"
+            ]
+          },
+          "capabilities": {
+            "function_calling": true
+          },
+          "context_length": 65536,
+          "context_window": 65536,
+          "created": 1797339251,
+          "id": "gpt-oss-120b",
+          "meta": {
+            "llamaswap": {
+              "type": "model"
+            },
+            "n_ctx": 65536
+          },
+          "object": "model",
+          "owned_by": "llama-swap",
+          "status": {
+            "value": "unloaded"
+          },
+          "supported_parameters": [
+            "tools",
+            "tool_choice"
+          ]
+        },
+        "identifier": null,
+        "independently_verified": false,
+        "pinned": false
+      },
+      "qwen3.6-35b-a3b": {
+        "entry": {
+          "architecture": {
+            "input_modalities": [
+              "text"
+            ],
+            "modality": "text->text",
+            "output_modalities": [
+              "text"
+            ]
+          },
+          "capabilities": {
+            "function_calling": true
+          },
+          "context_length": 65536,
+          "context_window": 65536,
+          "created": 1797339251,
+          "id": "qwen3.6-35b-a3b",
+          "meta": {
+            "llamaswap": {
+              "type": "model"
+            },
+            "n_ctx": 65536
+          },
+          "object": "model",
+          "owned_by": "llama-swap",
+          "status": {
+            "value": "unloaded"
+          },
+          "supported_parameters": [
+            "tools",
+            "tool_choice"
+          ]
+        },
+        "identifier": null,
+        "independently_verified": false,
+        "pinned": false
+      }
+    }
+  },
+  "plan_sha256": "b046fdbc2e24f09d0b1fc5a8bf48e1438ce145ac2935d3eb9f37e4bb75465581",
+  "provenance": {
+    "probe_sha256": "f0dd240987149763db733c455908e3fda880c02fd651567f291f9ea682853d85",
+    "requests_sha256": {
+      "archive-boxes/receiver/direct": "206e396babbb8cd691f2448739f2003e26205576e86d18a790df6b1ccc61ec54",
+      "archive-boxes/sender/compact": "3a4b5d12c1a15ce5524ab5c4abfcdcb1af45305924bb787e41a5b20fce8a516c",
+      "archive-boxes/sender/json": "42bf2b8ed157d11a7ccb5d7d08e54f6997b03a6bb62b8d13d775298aff686172",
+      "archive-boxes/sender/prose": "dfdb02a524fc4bc0609b447fbc5564ffec29cd1506fc16ceb6543f2f17fea8d9",
+      "build-farm/receiver/direct": "5a2b3b6b7cc7f646c13dcb1e9dce1a518c9960e8b06d9a7bc7343c11be1bd74b",
+      "build-farm/sender/compact": "6a3eb32c2c04781ff2e04759cde38dd2ee4f2e5b216e870c6f0e57deb8f5fef2",
+      "build-farm/sender/json": "99dc09f032d80ad54b91f2cb617ce63e9179b9fb28730b6731a85cb1e514c28b",
+      "build-farm/sender/prose": "617aa58e9a809ad797101bab99cc36a87593ebba12abd09a2b7a59b9585d1bff",
+      "clinic-rooms/receiver/direct": "0dd39ce07d5d13d62ca3abd3da58e7806705dd6af9cd9501de9a367f80aeed3f",
+      "clinic-rooms/sender/compact": "301ab6965eb39a2e09f2090b375371fc0720d288757f3ac53390d38ab181ed6b",
+      "clinic-rooms/sender/json": "66f1548ac3b54f07c0ca325aaca3aac3612e1d63ad8e3ab10c88c45d0372235a",
+      "clinic-rooms/sender/prose": "312d33dc41f6d57730749dfc6986fca9c5af4c2b2a24114220dd7d250d75d522",
+      "cold-store/receiver/direct": "975f1311fae89aa0a4a10661cfe40053ed462a6c22ed1aa0c819b4c52b6dcf04",
+      "cold-store/sender/compact": "d8818d239a95830b0905510affd764debc4c08075c159492a6f5764599a60a6c",
+      "cold-store/sender/json": "217c920aae085a34047c443c7d36e5eb36e644b8981e136b59a92949913999c1",
+      "cold-store/sender/prose": "409bc34ab0759595d4248c7cd68672da9d708e82d6576069d3fd24f5664b3e39",
+      "dock-pumps/receiver/direct": "42f8db3457524900df4f19cb8292b85ecebda568f901efa5bb06ce7494b99c9b",
+      "dock-pumps/sender/compact": "d02660f86617a3412bf68e82b7c2a8670324605e2537643006fe0547bbd182e9",
+      "dock-pumps/sender/json": "a620939cb15cb697cbb4e3c0a9ee349d7d0b95451036834794991f53054d3b88",
+      "dock-pumps/sender/prose": "24de16198505a9ccfdc098ce8537e8099054cf1e0c81c3f755c26e929ddc7056",
+      "fleet-vans/receiver/direct": "fc8d2c558034b369df98d9d7e58e86854a7c35c97f6317ee089942867d2845b8",
+      "fleet-vans/sender/compact": "647f82a67d4ff4c0e5f27401aa170e8d038c2ee2ee772953ae6128034f55456b",
+      "fleet-vans/sender/json": "1f06048f9fd84df2faaf48dfe1fecfca9da00de20d037b37a53408c6aa235a2c",
+      "fleet-vans/sender/prose": "983d04eabf56c2d85cba9dd81619473fe234fcc7d97acc7aebe096d1b216a4f2",
+      "grid-feeders/receiver/direct": "a916a3ce5de320191c39de4e82c89ea4bc880cfe0cb90079d14bab6be703d373",
+      "grid-feeders/sender/compact": "650644fe1f18f310d34717551c2bbc2cab672d27a59b876ecea4b3d4268c393f",
+      "grid-feeders/sender/json": "ceb3cf3529ceb4079997f7dfb9a74b0181b055fa827773f28b432688b90eabd8",
+      "grid-feeders/sender/prose": "c9cbc56bba656b0329b84d0f43fbb22066b6cac12816ad7450d52ac2eeb485cc",
+      "harbour-berths/receiver/direct": "36485de26d3219ffcc41e529ce2e114d40789988d7aa31b0dda1eeda405f3c89",
+      "harbour-berths/sender/compact": "2f190f9fc15df8f6ba17d325be7cbd4233a8a2798e12091a37a48070e71132a8",
+      "harbour-berths/sender/json": "8b279b2ee9793df3a6eeef260a4e5ff93b420402e92fb7837d8104498e6aff00",
+      "harbour-berths/sender/prose": "d5c84250bc69f4f85075d8e878f19f4507f8e4232b7c89028aecefc875459083",
+      "lab-samples/receiver/direct": "51a72cd4c57b8e1e8abf4133a941302d002fad4b8da788a7715804f187450c5b",
+      "lab-samples/sender/compact": "150789cc8d170219e6184620859149f76188bed5420a0eb64d8571589c5b83b8",
+      "lab-samples/sender/json": "0a1af6c53740f7ec121f7e6f179f3fb2b40b3a42b4d8cfd3588a1eceb2c6bb91",
+      "lab-samples/sender/prose": "c69dae3dd9d879398f8ce000b2981c9c721f17143cb01319efbb93186520ddfc",
+      "rail-signals/receiver/direct": "61172efe59fd68711e794a1f8a7c156c283d1588c22fdf941181d45cb3db3d10",
+      "rail-signals/sender/compact": "c9632dd190405888ff4d1bca7c60226c0b0b88de171508031f7a4cb5aef637f8",
+      "rail-signals/sender/json": "15c944c3aac8f4e385aadd8b2ae84858a4805c45175e924c60182cdd7037640c",
+      "rail-signals/sender/prose": "d77202706ad9df16e9c22d37830b038519928ce924b54964f67895ff79bcc957",
+      "seed-bank/receiver/direct": "82aaed4697afccdab667b84cecfdf7ce7d4fcec424515bd890e1d1b4d14b9a33",
+      "seed-bank/sender/compact": "192f62ae1e698e2ac3c119c50ce73e374970f423baae20fe1aa1e5de57d3a4cb",
+      "seed-bank/sender/json": "809523788b28c1c1c9a74d89f9f467955510dcdac6d6eb1aa85d38f1b8633a4c",
+      "seed-bank/sender/prose": "da0aa49d811122893c267516723d5dd44bcdadf1c018b5b64eb86875f2230540",
+      "water-sites/receiver/direct": "980170d422a46db514ed90c81d4a3cfeac1d4995be605741f5c9c9f4c6c25e4c",
+      "water-sites/sender/compact": "ee26fb1477340416cc4c61dba04760275edccbae13f51c7b2c0a484865e0c390",
+      "water-sites/sender/json": "3605eff00f69bddc0e18e559f1f816f2a9ed200dad02839b65c5f55e97a5ea62",
+      "water-sites/sender/prose": "d8f71afa89cd7f771f54868d8366ba79ea0f8672dbb3bce72079678751b465e2"
+    }
+  },
+  "provider": "baileyai-llama-swap",
+  "settings": {
+    "max_tokens": 8192,
+    "stream": false,
+    "temperature": 0
+  },
+  "timeout_s": 900
+}

@@ -4,3 +4,5 @@ coord-core/target/
 round2/target/
 # round 1 run state: private (holds local file paths), kept only on the machine that ran it
 docs/results/live-pilot/
+# round 2 run state: published in sanitized form as docs/results/round2-public/
+docs/results/round2-pilot/
