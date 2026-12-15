@@ -146,26 +146,37 @@ def stable_identity(models: dict) -> dict:
 # Request rendering (round2/, fixtures/, the probe) must be byte-identical, and the manifest's
 # request provenance is still compared on resume.
 REBIND_ALLOWED = ('scripts/round2-pilot.py', 'scripts/test-round2-pilot.py', 'docs/ROUND2.md')
-# Inside the runner itself, everything that decides what is sent: the request and body building, the
-# plan, and the settings. These must be identical in both commits, not merely produce the same digests.
-REQUEST_CODE = {'functions': ('request_bytes', 'attempt', 'plan'),
-                'constants': ('CASES', 'CALIBRATION', 'ARMS', 'DIRECTIONS', 'SETTINGS', 'TIMEOUT_S', 'MAX_CALLS')}
+# Inside the runner, everything else is pinned: request building, the probe build, the plan, the
+# settings, the calibration rules and the budget policy must be syntactically identical in both
+# commits. Only the mechanics that this file describes may differ between them.
+REBIND_MAY_DIFFER = {'VOLATILE_ENTRY_FIELDS', 'stable_identity', 'REBIND_ALLOWED', 'REBIND_MAY_DIFFER',
+                     'FULL_HEAD', 'pinned_surface', 'effective_head', 'verify_recorded_requests',
+                     'rebind', 'bind_head', 'run', 'main'}
 FULL_HEAD = re.compile(r'[0-9a-f]{40}')
 
 
-def request_surface(source: str) -> dict:
-    """The syntax trees of the request-deciding code in a runner source, by name."""
-    surface = {}
+def pinned_surface(source: str) -> dict:
+    """Every top-level definition of a runner source that a rebind may not change, by name.
+
+    Imports may only be added. Names on REBIND_MAY_DIFFER are the reviewed identity and rebind
+    mechanics, and are left out.
+    """
+    surface, unnamed, imports = {}, [], set()
     for node in ast.parse(source).body:
-        if isinstance(node, ast.FunctionDef) and node.name in REQUEST_CODE['functions']:
-            surface[node.name] = ast.dump(node)
-        elif isinstance(node, ast.Assign):
-            for target in node.targets:
-                if isinstance(target, ast.Name) and target.id in REQUEST_CODE['constants']:
-                    surface[target.id] = ast.dump(node.value)
-    missing = (set(REQUEST_CODE['functions']) | set(REQUEST_CODE['constants'])) - set(surface)
-    if missing:
-        raise Refused(f'cannot find request code: {sorted(missing)}')
+        if isinstance(node, (ast.Import, ast.ImportFrom)):
+            imports.add(ast.dump(node))
+        elif isinstance(node, (ast.FunctionDef, ast.ClassDef)):
+            if node.name not in REBIND_MAY_DIFFER:
+                surface[node.name] = ast.dump(node)
+        elif isinstance(node, (ast.Assign, ast.AnnAssign)):
+            targets = node.targets if isinstance(node, ast.Assign) else [node.target]
+            names = [ast.dump(t) if not isinstance(t, ast.Name) else t.id for t in targets]
+            if not any(n in REBIND_MAY_DIFFER for n in names):
+                surface['assign:' + ','.join(names)] = ast.dump(node)
+        else:
+            unnamed.append(ast.dump(node))
+    surface['unnamed'] = sorted(unnamed)
+    surface['imports'] = imports
     return surface
 
 
@@ -227,10 +238,12 @@ def rebind(outdir: pathlib.Path, old: str, new: str, root: pathlib.Path = None, 
         shown = [live._git('show', f'{h}:scripts/round2-pilot.py', root=root) for h in (old, new)]
         if any(p.returncode for p in shown):
             raise Refused('cannot read the runner at one of the heads')
-        before, after = (request_surface(p.stdout.decode()) for p in shown)
+        before, after = (pinned_surface(p.stdout.decode()) for p in shown)
+        if not before.pop('imports') <= after.pop('imports'):
+            raise Refused('the runner dropped or changed an import')
         changed = sorted(k for k in before.keys() | after.keys() if before.get(k) != after.get(k))
         if changed:
-            raise Refused(f'request-deciding runner code differs between the heads: {changed}')
+            raise Refused(f'pinned runner code differs between the heads: {changed}')
         if verify:
             verify_recorded_requests(ledger)
         # One appended record is the whole move, so an interrupted rebind cannot half-apply.

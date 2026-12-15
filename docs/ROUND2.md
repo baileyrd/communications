@@ -41,7 +41,9 @@ and a resume on any other commit, or on a manifest without one, is refused insid
 before any replay, model-list read or call.
 `rebind-head --from-head OLD --reviewed-head NEW` (offline) moves a run to a later reviewed commit, but only
 across commits that changed nothing except the runner, its tests and these notes, and only if the
-runner's request-deciding code (request building, plan, settings) is syntactically identical in both and
+runner is syntactically identical in both commits everywhere except the identity and rebind mechanics
+themselves (and `run`/`main`, which call them): the probe build, request building, plan, settings,
+calibration rules and call cap are pinned, imports may only be added, and
 every request already in the ledger still renders to the same digest. The move is one appended ledger
 record, and the binding is derived from the ledger, so an interrupted rebind cannot half-apply.
 

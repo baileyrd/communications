@@ -221,11 +221,14 @@ class Round2Tests(unittest.TestCase):
         self.assertEqual(r2.run(fake.client, self.tmp, 'main', A), 168)
 
     RUNNER = (
-        "CASES = ['a']\nCALIBRATION = ['a']\nARMS = ['prose']\nDIRECTIONS = ()\nSETTINGS = {}\n"
-        "TIMEOUT_S = 1\nMAX_CALLS = 1\n"
+        "import json\nlive = object()\nTOO_EASY = 0.95\nMIN_SCORED = 12\nSETTINGS = {}\nMAX_CALLS = 1\n"
+        "live.PROBE = 'p'\n"
+        "def build_probe():\n    return ['cargo', 'build', '--locked']\n"
         "def request_bytes(case, role, arm, message=None):\n    return message\n"
         "def attempt(client, ledger, call):\n    body = message.encode()\n"
-        "def plan(stage):\n    return []\n")
+        "def plan(stage):\n    return []\n"
+        "def check_calibration(outdir):\n    return 1\n"
+        "def run(client, outdir, stage, head=None):\n    return 1\n")
 
     def repo_with_commits(self, *files):
         repo = pathlib.Path(tempfile.mkdtemp())
@@ -248,7 +251,7 @@ class Round2Tests(unittest.TestCase):
     def test_rebind_only_across_runner_and_notes_and_only_forward(self):
         runner = 'scripts/round2-pilot.py'
         repo, (a, b, c, d) = self.repo_with_commits(
-            (runner, self.RUNNER), (runner, self.RUNNER + '# a comment, an unrelated change\n'),
+            (runner, self.RUNNER), (runner, self.RUNNER + 'import re\n'),
             ('round2/src/lib.rs', 'x'), (runner, self.RUNNER))
         fake = self.fake(right=False)
         r2.run(fake.client, self.tmp, 'calibration', a)
@@ -265,21 +268,44 @@ class Round2Tests(unittest.TestCase):
             r2.run(fake.client, self.tmp, 'main', a)  # the old head no longer resumes
         self.assertEqual(r2.run(fake.client, self.tmp, 'main', b), 168)
 
-    def test_rebind_refuses_changed_request_code_even_if_files_are_allowed(self):
+    def test_rebind_pins_everything_but_the_identity_and_rebind_mechanics(self):
         runner = 'scripts/round2-pilot.py'
-        repo, (a, b) = self.repo_with_commits(
-            (runner, self.RUNNER), (runner, self.RUNNER.replace('message.encode()', 'message.upper().encode()')))
+        edits = {
+            'message in the request body': ('message.encode()', 'message.upper().encode()'),
+            'probe build inputs': ("'--locked'", "'--unlocked'"),
+            'calibration threshold': ('TOO_EASY = 0.95', 'TOO_EASY = 1.01'),
+            'calibration minimum': ('MIN_SCORED = 12', 'MIN_SCORED = 1'),
+            'gate behavior': ('def check_calibration(outdir):\n    return 1', 'def check_calibration(outdir):\n    return 2'),
+            'probe location': ("live.PROBE = 'p'", "live.PROBE = 'q'"),
+            'call cap': ('MAX_CALLS = 1', 'MAX_CALLS = 9'),
+        }
+        repo, heads = self.repo_with_commits((runner, self.RUNNER),
+                                             *[(runner, self.RUNNER.replace(*e)) for e in edits.values()])
+        a, bad = heads[0], dict(zip(edits, heads[1:]))
         fake = self.fake(right=False)
         r2.run(fake.client, self.tmp, 'calibration', a)
         before = (self.tmp / 'ledger.jsonl').read_bytes()
-        with self.assertRaisesRegex(live.Refused, 'request-deciding runner code differs'):
-            r2.rebind(self.tmp, a, b, root=repo)
-        self.assertEqual(before, (self.tmp / 'ledger.jsonl').read_bytes())
+        for name, head in bad.items():
+            with self.assertRaisesRegex(live.Refused, 'pinned runner code differs', msg=name):
+                r2.rebind(self.tmp, a, head, root=repo)
+        self.assertEqual(before, (self.tmp / 'ledger.jsonl').read_bytes())  # nothing appended
+
+    def test_rebind_allows_changes_to_run_and_the_rebind_mechanics_only(self):
+        runner = 'scripts/round2-pilot.py'
+        good = self.RUNNER.replace('def run(client, outdir, stage, head=None):\n    return 1',
+                                   'import re\ndef run(client, outdir, stage, head=None):\n    return 3')
+        repo, (a, bad, ok) = self.repo_with_commits(
+            (runner, self.RUNNER), (runner, self.RUNNER.replace('return 1', 'return 3')), (runner, good))
+        fake = self.fake(right=False)
+        r2.run(fake.client, self.tmp, 'calibration', a)
+        with self.assertRaisesRegex(live.Refused, 'pinned runner code differs'):
+            r2.rebind(self.tmp, a, bad, root=repo)  # also changes build/request/gate code
+        self.assertEqual(r2.rebind(self.tmp, a, ok, root=repo), [runner])
 
     def test_rebind_refuses_when_recorded_requests_would_render_differently(self):
         runner = 'scripts/round2-pilot.py'
         repo, (a, b) = self.repo_with_commits(
-            (runner, self.RUNNER), (runner, self.RUNNER + '# notes\n'))
+            (runner, self.RUNNER), (runner, self.RUNNER + 'import re\n'))
         fake = self.fake(right=False)
         r2.run(fake.client, self.tmp, 'calibration', a)
         real = r2.request_bytes
