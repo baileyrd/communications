@@ -1,0 +1,550 @@
+{
+  "version": "0.1-draft",
+  "entities": {
+    "probe": {
+      "kind": "agent"
+    },
+    "weir-2": {
+      "kind": "site"
+    },
+    "weir-z": {
+      "kind": "site"
+    },
+    "well-2": {
+      "kind": "site"
+    },
+    "well-22": {
+      "kind": "site"
+    },
+    "well-z": {
+      "kind": "site"
+    },
+    "zeb": {
+      "kind": "agent"
+    },
+    "zed": {
+      "kind": "agent"
+    },
+    "zev": {
+      "kind": "agent"
+    }
+  },
+  "relations": {
+    "level": {
+      "subject_kind": "site",
+      "object_kind": "integer"
+    },
+    "note": {
+      "subject_kind": "site",
+      "object_kind": "text"
+    },
+    "safe": {
+      "subject_kind": "site",
+      "object_kind": "boolean"
+    }
+  },
+  "evidence": {
+    "e1": {
+      "sha256": "55e23a3876e2eccc86b4964baddfe34a9f6059035370652e80cbcf7e8a195d33",
+      "locator": "fixture:golden/water-sites.txt"
+    }
+  },
+  "assertions": [
+    {
+      "id": "k01",
+      "subject": "well-2",
+      "predicate": "safe",
+      "object": {
+        "type": "boolean",
+        "value": true
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 1000
+      },
+      "provenance": {
+        "asserted_by": "zeb",
+        "method": "observed",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 18900,
+        "record_ms": 34800,
+        "interpretation_ms": 34810
+      }
+    },
+    {
+      "id": "k02",
+      "subject": "well-2",
+      "predicate": "safe",
+      "object": {
+        "type": "boolean",
+        "value": false
+      },
+      "uncertainty": {
+        "kind": "unknown"
+      },
+      "provenance": {
+        "asserted_by": "zed",
+        "method": "observed",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 2700,
+        "record_ms": 24100,
+        "interpretation_ms": 24130
+      }
+    },
+    {
+      "id": "k03",
+      "subject": "well-z",
+      "predicate": "level",
+      "object": {
+        "type": "integer",
+        "value": 41
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 900
+      },
+      "provenance": {
+        "asserted_by": "zeb",
+        "method": "inferred",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 1400,
+        "record_ms": 32300,
+        "interpretation_ms": 32330
+      }
+    },
+    {
+      "id": "k04",
+      "subject": "well-z",
+      "predicate": "level",
+      "object": {
+        "type": "integer",
+        "value": 44
+      },
+      "uncertainty": {
+        "kind": "unknown"
+      },
+      "provenance": {
+        "asserted_by": "zeb",
+        "method": "observed",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 15000,
+        "record_ms": 32350,
+        "interpretation_ms": 32360
+      }
+    },
+    {
+      "id": "k05",
+      "subject": "well-2",
+      "predicate": "safe",
+      "object": {
+        "type": "boolean",
+        "value": false
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 900
+      },
+      "provenance": {
+        "asserted_by": "zeb",
+        "method": "inferred",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 13200,
+        "record_ms": 36400,
+        "interpretation_ms": 36410
+      }
+    },
+    {
+      "id": "k06",
+      "subject": "weir-z",
+      "predicate": "level",
+      "object": {
+        "type": "integer",
+        "value": 44
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 1000
+      },
+      "provenance": {
+        "asserted_by": "zev",
+        "method": "reported",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 14500,
+        "record_ms": 34200,
+        "interpretation_ms": 34230
+      }
+    },
+    {
+      "id": "k07",
+      "subject": "well-2",
+      "predicate": "note",
+      "object": {
+        "type": "text",
+        "value": "falling"
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 100
+      },
+      "provenance": {
+        "asserted_by": "zev",
+        "method": "inferred",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 5400,
+        "record_ms": 30600,
+        "interpretation_ms": 30610
+      }
+    },
+    {
+      "id": "k08",
+      "subject": "well-z",
+      "predicate": "note",
+      "object": {
+        "type": "text",
+        "value": "not rising"
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 450
+      },
+      "provenance": {
+        "asserted_by": "zev",
+        "method": "observed",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 15600,
+        "record_ms": 29000,
+        "interpretation_ms": 29030
+      }
+    },
+    {
+      "id": "k09",
+      "subject": "well-z",
+      "predicate": "safe",
+      "object": {
+        "type": "boolean",
+        "value": false
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 750
+      },
+      "provenance": {
+        "asserted_by": "zed",
+        "method": "reported",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 6400,
+        "record_ms": 25900,
+        "interpretation_ms": 25930
+      }
+    },
+    {
+      "id": "k10",
+      "subject": "well-z",
+      "predicate": "note",
+      "object": {
+        "type": "text",
+        "value": "rising"
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 750
+      },
+      "provenance": {
+        "asserted_by": "zev",
+        "method": "inferred",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 18100,
+        "record_ms": 28700,
+        "interpretation_ms": 28730
+      }
+    },
+    {
+      "id": "k11",
+      "subject": "well-2",
+      "predicate": "note",
+      "object": {
+        "type": "text",
+        "value": "rising"
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 750
+      },
+      "provenance": {
+        "asserted_by": "probe",
+        "method": "observed",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 7100,
+        "record_ms": 32700,
+        "interpretation_ms": 32720
+      }
+    },
+    {
+      "id": "k12",
+      "subject": "well-2",
+      "predicate": "safe",
+      "object": {
+        "type": "boolean",
+        "value": true
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 0
+      },
+      "provenance": {
+        "asserted_by": "zev",
+        "method": "reported",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 13800,
+        "record_ms": 29300,
+        "interpretation_ms": 29330
+      }
+    },
+    {
+      "id": "k13",
+      "subject": "well-22",
+      "predicate": "level",
+      "object": {
+        "type": "integer",
+        "value": 41
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 100
+      },
+      "provenance": {
+        "asserted_by": "zev",
+        "method": "observed",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": null,
+        "record_ms": 38100,
+        "interpretation_ms": 38110
+      }
+    },
+    {
+      "id": "k14",
+      "subject": "weir-z",
+      "predicate": "note",
+      "object": {
+        "type": "text",
+        "value": "falling"
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 0
+      },
+      "provenance": {
+        "asserted_by": "zed",
+        "method": "reported",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 2200,
+        "record_ms": 21900,
+        "interpretation_ms": 21920
+      }
+    },
+    {
+      "id": "k15",
+      "subject": "weir-z",
+      "predicate": "note",
+      "object": {
+        "type": "text",
+        "value": "falling"
+      },
+      "uncertainty": {
+        "kind": "unknown"
+      },
+      "provenance": {
+        "asserted_by": "zev",
+        "method": "inferred",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 16700,
+        "record_ms": 30900,
+        "interpretation_ms": 30920
+      }
+    },
+    {
+      "id": "k16",
+      "subject": "weir-2",
+      "predicate": "note",
+      "object": {
+        "type": "text",
+        "value": "rising slowly"
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 700
+      },
+      "provenance": {
+        "asserted_by": "zed",
+        "method": "reported",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 6300,
+        "record_ms": 35500,
+        "interpretation_ms": 35520
+      }
+    },
+    {
+      "id": "k17",
+      "subject": "weir-z",
+      "predicate": "note",
+      "object": {
+        "type": "text",
+        "value": "rising"
+      },
+      "uncertainty": {
+        "kind": "unknown"
+      },
+      "provenance": {
+        "asserted_by": "zeb",
+        "method": "reported",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": null,
+        "record_ms": 20600,
+        "interpretation_ms": 20610
+      }
+    },
+    {
+      "id": "k18",
+      "subject": "well-z",
+      "predicate": "level",
+      "object": {
+        "type": "integer",
+        "value": 44
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 450
+      },
+      "provenance": {
+        "asserted_by": "probe",
+        "method": "observed",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 13400,
+        "record_ms": 30200,
+        "interpretation_ms": 30210
+      }
+    },
+    {
+      "id": "k19",
+      "subject": "weir-z",
+      "predicate": "note",
+      "object": {
+        "type": "text",
+        "value": "falling"
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 750
+      },
+      "provenance": {
+        "asserted_by": "zeb",
+        "method": "inferred",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 15200,
+        "record_ms": 21100,
+        "interpretation_ms": 21130
+      }
+    },
+    {
+      "id": "k20",
+      "subject": "weir-z",
+      "predicate": "safe",
+      "object": {
+        "type": "boolean",
+        "value": false
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 100
+      },
+      "provenance": {
+        "asserted_by": "zev",
+        "method": "reported",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 14300,
+        "record_ms": 21700,
+        "interpretation_ms": 21720
+      }
+    }
+  ]
+}

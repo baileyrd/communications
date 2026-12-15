@@ -1,0 +1,13 @@
+Authored synthetic report clinic-rooms. All times are UTC epoch milliseconds. Assertion ids keep distinct claims apart; none is resolved truth.
+Entities (id: kind): iris: agent, irma: agent, ivo: agent, room-12: room, room-121: room, room-21: room.
+Relations (id: subject kind -> object kind): occupied: room -> boolean, status: room -> text.
+Every statement cites evidence e1, which is this report.
+ivo, method reported (passed on what they were told), says room-121 had status = "ready" at 15100; recorded 30600, interpreted 30630. ivo put confidence at 100 permille. (k06)
+Entry k01: at 14000, room-21 status was "ready", according to irma (method observed (saw for themselves)), who put confidence at 700 permille. Written down at 33300 and read at 33330.
+Recorded at 28600 as k08 (interpreted 28630): occupied of room-121 = false, happening at an unknown time. Source ivo, method reported (passed on what they were told); they gave no confidence.
+irma, method observed (saw for themselves), says room-21 had occupied = true at 6000; recorded 21200, interpreted 21210. irma put confidence at 0 permille. (k03)
+Entry k05: at 3600, room-12 occupied was true, according to irma (method observed (saw for themselves)), who put confidence at 750 permille. Written down at 24400 and read at 24410.
+Recorded at 28800 as k02 (interpreted 28810): status of room-21 = "ready soon", happening at 4800. Source iris, method inferred (worked it out); they put confidence at 750 permille.
+irma, method reported (passed on what they were told), says room-12 had status = "not ready" at 15900; recorded 35200, interpreted 35210. irma gave no confidence. (k09)
+Entry k04: at 1300, room-21 occupied was false, according to irma (correcting themselves, method reported (passed on what they were told)), who put confidence at 0 permille. Written down at 21250 and read at 21280.
+Recorded at 27700 as k07 (interpreted 27710): occupied of room-12 = false, happening at 18400. Source ivo, method inferred (worked it out); they gave no confidence.

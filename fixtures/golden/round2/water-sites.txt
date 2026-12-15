@@ -1,0 +1,24 @@
+Authored synthetic report water-sites. All times are UTC epoch milliseconds. Assertion ids keep distinct claims apart; none is resolved truth.
+Entities (id: kind): probe: agent, weir-2: site, weir-z: site, well-2: site, well-22: site, well-z: site, zeb: agent, zed: agent, zev: agent.
+Relations (id: subject kind -> object kind): level: site -> integer, note: site -> text, safe: site -> boolean.
+Every statement cites evidence e1, which is this report.
+zeb, method inferred (worked it out), says weir-z had note = "falling" at 15200; recorded 21100, interpreted 21130. zeb put confidence at 750 permille. (k19)
+Entry k16: at 6300, weir-2 note was "rising slowly", according to zed (method reported (passed on what they were told)), who put confidence at 700 permille. Written down at 35500 and read at 35520.
+Recorded at 32300 as k03 (interpreted 32330): level of well-z = 41, happening at 1400. Source zeb, method inferred (worked it out); they put confidence at 900 permille.
+zev, method observed (saw for themselves), says well-22 had level = 41 at an unknown time; recorded 38100, interpreted 38110. zev put confidence at 100 permille. (k13)
+Entry k15: at 16700, weir-z note was "falling", according to zev (method inferred (worked it out)), who gave no confidence. Written down at 30900 and read at 30920.
+Recorded at 29000 as k08 (interpreted 29030): note of well-z = "not rising", happening at 15600. Source zev, method observed (saw for themselves); they put confidence at 450 permille.
+zeb, method reported (passed on what they were told), says weir-z had note = "rising" at an unknown time; recorded 20600, interpreted 20610. zeb gave no confidence. (k17)
+Entry k14: at 2200, weir-z note was "falling", according to zed (method reported (passed on what they were told)), who put confidence at 0 permille. Written down at 21900 and read at 21920.
+Recorded at 21700 as k20 (interpreted 21720): safe of weir-z = false, happening at 14300. Source zev, method reported (passed on what they were told); they put confidence at 100 permille.
+zev, method reported (passed on what they were told), says weir-z had level = 44 at 14500; recorded 34200, interpreted 34230. zev put confidence at 1000 permille. (k06)
+Entry k02: at 2700, well-2 safe was false, according to zed (method observed (saw for themselves)), who gave no confidence. Written down at 24100 and read at 24130.
+Recorded at 30200 as k18 (interpreted 30210): level of well-z = 44, happening at 13400. Source probe, method observed (saw for themselves); they put confidence at 450 permille.
+zeb, method observed (saw for themselves), says well-2 had safe = true at 18900; recorded 34800, interpreted 34810. zeb put confidence at 1000 permille. (k01)
+Entry k05: at 13200, well-2 safe was false, according to zeb (method inferred (worked it out)), who put confidence at 900 permille. Written down at 36400 and read at 36410.
+Recorded at 29300 as k12 (interpreted 29330): safe of well-2 = true, happening at 13800. Source zev, method reported (passed on what they were told); they put confidence at 0 permille.
+probe, method observed (saw for themselves), says well-2 had note = "rising" at 7100; recorded 32700, interpreted 32720. probe put confidence at 750 permille. (k11)
+Entry k10: at 18100, well-z note was "rising", according to zev (method inferred (worked it out)), who put confidence at 750 permille. Written down at 28700 and read at 28730.
+Recorded at 30600 as k07 (interpreted 30610): note of well-2 = "falling", happening at 5400. Source zev, method inferred (worked it out); they put confidence at 100 permille.
+zeb, correcting themselves, method observed (saw for themselves), says well-z had level = 44 at 15000; recorded 32350, interpreted 32360. zeb gave no confidence. (k04)
+Entry k09: at 6400, well-z safe was false, according to zed (method reported (passed on what they were told)), who put confidence at 750 permille. Written down at 25900 and read at 25930.

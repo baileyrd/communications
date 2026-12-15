@@ -1,0 +1,12 @@
+Authored synthetic report dock-pumps. All times are UTC epoch milliseconds. Assertion ids keep distinct claims apart; none is resolved truth.
+Entities (id: kind): amara: agent, amaru: agent, pump-1: pump, pump-7: pump, pump-l: pump.
+Relations (id: subject kind -> object kind): pressure: pump -> integer, running: pump -> boolean.
+Every statement cites evidence e1, which is this report.
+amaru, method observed (saw for themselves), says pump-7 had running = false at 12600; recorded 33900, interpreted 33910. amaru put confidence at 0 permille. (k02)
+Entry k01: at 14900, pump-7 running was true, according to amara (method observed (saw for themselves)), who gave no confidence. Written down at 33100 and read at 33120.
+Recorded at 38100 as k07 (interpreted 38110): pressure of pump-l = 0, happening at 15700. Source amaru, method inferred (worked it out); they put confidence at 700 permille.
+amara, method reported (passed on what they were told), says pump-l had running = true at 1900; recorded 31800, interpreted 31830. amara put confidence at 450 permille. (k03)
+Entry k05: at 16200, pump-1 pressure was 0, according to amaru (method reported (passed on what they were told)), who gave no confidence. Written down at 31200 and read at 31230.
+Recorded at 24900 as k06 (interpreted 24920): running of pump-1 = true, happening at 9100. Source amara, method inferred (worked it out); they put confidence at 0 permille.
+amaru, method inferred (worked it out), says pump-7 had pressure = 0 at 5400; recorded 30000, interpreted 30010. amaru put confidence at 900 permille. (k08)
+Entry k04: at 3900, pump-l running was false, according to amara (correcting themselves, method inferred (worked it out)), who put confidence at 450 permille. Written down at 31850 and read at 31880.

@@ -1,0 +1,19 @@
+Authored synthetic report grid-feeders. All times are UTC epoch milliseconds. Assertion ids keep distinct claims apart; none is resolved truth.
+Entities (id: kind): fdr-011: feeder, fdr-10: feeder, fdr-101: feeder, fdr-110: feeder, meter: agent, uma: agent, umi: agent.
+Relations (id: subject kind -> object kind): live: feeder -> boolean, load: feeder -> integer.
+Every statement cites evidence e1, which is this report.
+meter, correcting themselves, method reported (passed on what they were told), says fdr-110 had live = true at 17800; recorded 38750, interpreted 38770. meter put confidence at 450 permille. (k04)
+Entry k03: at 16900, fdr-110 live was false, according to meter (method observed (saw for themselves)), who put confidence at 1000 permille. Written down at 38700 and read at 38730.
+Recorded at 39400 as k12 (interpreted 39410): live of fdr-101 = false, happening at 16500. Source uma, method reported (passed on what they were told); they put confidence at 450 permille.
+meter, method inferred (worked it out), says fdr-101 had live = false at 7300; recorded 25900, interpreted 25910. meter put confidence at 750 permille. (k05)
+Entry k09: at 3600, fdr-101 live was true, according to meter (method observed (saw for themselves)), who put confidence at 900 permille. Written down at 33300 and read at 33330.
+Recorded at 37300 as k01 (interpreted 37320): live of fdr-10 = true, happening at 10700. Source umi, method observed (saw for themselves); they gave no confidence.
+uma, method observed (saw for themselves), says fdr-110 had live = true at 8300; recorded 34600, interpreted 34610. uma put confidence at 700 permille. (k06)
+Entry k02: at 12800, fdr-10 live was false, according to meter (method reported (passed on what they were told)), who gave no confidence. Written down at 24000 and read at 24030.
+Recorded at 35400 as k10 (interpreted 35430): live of fdr-101 = false, happening at 5400. Source uma, method reported (passed on what they were told); they put confidence at 900 permille.
+umi, method observed (saw for themselves), says fdr-110 had live = true at 16300; recorded 38400, interpreted 38430. umi put confidence at 450 permille. (k14)
+Entry k07: at 15300, fdr-101 load was -5, according to umi (method observed (saw for themselves)), who put confidence at 100 permille. Written down at 20000 and read at 20020.
+Recorded at 36400 as k13 (interpreted 36430): live of fdr-110 = false, happening at an unknown time. Source umi, method reported (passed on what they were told); they put confidence at 450 permille.
+uma, method observed (saw for themselves), says fdr-101 had live = true at an unknown time; recorded 37600, interpreted 37630. uma gave no confidence. (k15)
+Entry k11: at 4000, fdr-110 live was true, according to uma (method reported (passed on what they were told)), who put confidence at 750 permille. Written down at 20800 and read at 20830.
+Recorded at 22900 as k08 (interpreted 22930): live of fdr-110 = true, happening at 10000. Source uma, method observed (saw for themselves); they put confidence at 700 permille.

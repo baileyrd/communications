@@ -1,0 +1,16 @@
+Authored synthetic report build-farm. All times are UTC epoch milliseconds. Assertion ids keep distinct claims apart; none is resolved truth.
+Entities (id: kind): quin: agent, quinn: agent, run-aab: runner, run-ab: runner, run-abb: runner, run-ba: runner.
+Relations (id: subject kind -> object kind): phase: runner -> text, queue: runner -> integer.
+Every statement cites evidence e1, which is this report.
+quin, method observed (saw for themselves), says run-aab had phase = "idle" at 10600; recorded 21700, interpreted 21730. quin put confidence at 750 permille. (k03)
+Entry k06: at 9000, run-abb queue was 1, according to quinn (method inferred (worked it out)), who put confidence at 700 permille. Written down at 36700 and read at 36730.
+Recorded at 39000 as k10 (interpreted 39020): queue of run-abb = 0, happening at 2200. Source quin, method observed (saw for themselves); they put confidence at 0 permille.
+quinn, method reported (passed on what they were told), says run-ab had queue = 1 at 18100; recorded 21500, interpreted 21530. quinn put confidence at 100 permille. (k08)
+Entry k05: at an unknown time, run-ba queue was 1, according to quin (method inferred (worked it out)), who put confidence at 900 permille. Written down at 34600 and read at 34630.
+Recorded at 20800 as k11 (interpreted 20820): phase of run-aab = "draining", happening at an unknown time. Source quin, method reported (passed on what they were told); they put confidence at 450 permille.
+quinn, method inferred (worked it out), says run-abb had queue = 1 at 15200; recorded 29400, interpreted 29410. quinn put confidence at 450 permille. (k12)
+Entry k02: at 15100, run-ab queue was 100, according to quin (method observed (saw for themselves)), who put confidence at 900 permille. Written down at 22700 and read at 22720.
+Recorded at 21400 as k09 (interpreted 21430): queue of run-aab = 1, happening at 11200. Source quin, method observed (saw for themselves); they put confidence at 700 permille.
+quinn, method observed (saw for themselves), says run-aab had queue = 100 at 6600; recorded 37400, interpreted 37410. quinn gave no confidence. (k07)
+Entry k04: at 11600, run-aab phase was "draining", according to quin (correcting themselves, method observed (saw for themselves)), who put confidence at 750 permille. Written down at 21750 and read at 21760.
+Recorded at 33600 as k01 (interpreted 33620): queue of run-ab = 1, happening at 11700. Source quinn, method observed (saw for themselves); they put confidence at 1000 permille.

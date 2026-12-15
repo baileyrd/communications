@@ -1,0 +1,22 @@
+Authored synthetic report fleet-vans. All times are UTC epoch milliseconds. Assertion ids keep distinct claims apart; none is resolved truth.
+Entities (id: kind): depot-east: depot, depot-eats: depot, depot-west: depot, tracker: agent, van-kk: van, van-kx: van, van-kxx: van, van-xk: van, van-xx: van, yana: agent, yara: agent.
+Relations (id: subject kind -> object kind): depot: van -> depot, fuel: van -> integer, locked: van -> boolean.
+Every statement cites evidence e1, which is this report.
+yana, method reported (passed on what they were told), says van-xk had depot = depot-eats at 10100; recorded 36500, interpreted 36520. yana put confidence at 750 permille. (k18)
+Entry k03: at 8300, van-kx depot was depot-west, according to yara (method inferred (worked it out)), who put confidence at 700 permille. Written down at 26300 and read at 26320.
+Recorded at 20100 as k15 (interpreted 20130): locked of van-kk = true, happening at 16600. Source tracker, method observed (saw for themselves); they put confidence at 750 permille.
+tracker, method observed (saw for themselves), says van-kk had depot = depot-eats at 2400; recorded 36300, interpreted 36310. tracker put confidence at 0 permille. (k11)
+Entry k14: at 2100, van-xk locked was false, according to tracker (method inferred (worked it out)), who put confidence at 700 permille. Written down at 34000 and read at 34030.
+Recorded at 29300 as k17 (interpreted 29310): fuel of van-kx = 52, happening at 13800. Source yara, method observed (saw for themselves); they put confidence at 0 permille.
+yana, method reported (passed on what they were told), says van-kk had locked = true at 6100; recorded 34700, interpreted 34730. yana put confidence at 100 permille. (k06)
+Entry k16: at 8000, van-xx fuel was 52, according to tracker (method reported (passed on what they were told)), who gave no confidence. Written down at 30100 and read at 30130.
+Recorded at 30000 as k13 (interpreted 30030): locked of van-kk = false, happening at 12800. Source tracker, method observed (saw for themselves); they put confidence at 450 permille.
+yana, method inferred (worked it out), says van-xx had depot = depot-east at 14500; recorded 33900, interpreted 33920. yana put confidence at 1000 permille. (k12)
+Entry k01: at 12300, van-kk fuel was 25, according to yara (method observed (saw for themselves)), who gave no confidence. Written down at 25900 and read at 25930.
+Recorded at 34500 as k05 (interpreted 34510): locked of van-kxx = false, happening at 6400. Source tracker, method observed (saw for themselves); they put confidence at 1000 permille.
+yana, method reported (passed on what they were told), says van-kx had locked = true at 6700; recorded 36600, interpreted 36620. yana put confidence at 1000 permille. (k09)
+Entry k07: at an unknown time, van-xx locked was false, according to yana (method observed (saw for themselves)), who put confidence at 100 permille. Written down at 29200 and read at 29210.
+Recorded at 32700 as k02 (interpreted 32730): fuel of van-kk = 52, happening at 15800. Source tracker, method reported (passed on what they were told); they put confidence at 0 permille.
+yara, correcting themselves, method observed (saw for themselves), says van-kx had depot = depot-eats at 15600; recorded 26350, interpreted 26360. yara gave no confidence. (k04)
+Entry k10: at 11800, van-kx depot was depot-east, according to yana (method inferred (worked it out)), who put confidence at 900 permille. Written down at 38500 and read at 38510.
+Recorded at 23900 as k08 (interpreted 23930): depot of van-xk = depot-east, happening at 16800. Source tracker, method observed (saw for themselves); they put confidence at 700 permille.

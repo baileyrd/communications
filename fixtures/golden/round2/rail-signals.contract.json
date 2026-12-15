@@ -1,0 +1,285 @@
+{
+  "version": "0.1-draft",
+  "entities": {
+    "noor": {
+      "kind": "agent"
+    },
+    "nour": {
+      "kind": "agent"
+    },
+    "sig-1a": {
+      "kind": "signal"
+    },
+    "sig-a1": {
+      "kind": "signal"
+    },
+    "sig-al": {
+      "kind": "signal"
+    }
+  },
+  "relations": {
+    "aspect": {
+      "subject_kind": "signal",
+      "object_kind": "text"
+    },
+    "clear": {
+      "subject_kind": "signal",
+      "object_kind": "boolean"
+    }
+  },
+  "evidence": {
+    "e1": {
+      "sha256": "05c5a47d749d313e54adefdebb4891836970371b270c8b6e88e54dd482e6e4c0",
+      "locator": "fixture:golden/rail-signals.txt"
+    }
+  },
+  "assertions": [
+    {
+      "id": "k01",
+      "subject": "sig-al",
+      "predicate": "clear",
+      "object": {
+        "type": "boolean",
+        "value": false
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 900
+      },
+      "provenance": {
+        "asserted_by": "noor",
+        "method": "observed",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 15900,
+        "record_ms": 35600,
+        "interpretation_ms": 35630
+      }
+    },
+    {
+      "id": "k02",
+      "subject": "sig-al",
+      "predicate": "clear",
+      "object": {
+        "type": "boolean",
+        "value": true
+      },
+      "uncertainty": {
+        "kind": "unknown"
+      },
+      "provenance": {
+        "asserted_by": "nour",
+        "method": "observed",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 5900,
+        "record_ms": 35000,
+        "interpretation_ms": 35020
+      }
+    },
+    {
+      "id": "k03",
+      "subject": "sig-al",
+      "predicate": "aspect",
+      "object": {
+        "type": "text",
+        "value": "green"
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 750
+      },
+      "provenance": {
+        "asserted_by": "nour",
+        "method": "inferred",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 6600,
+        "record_ms": 27200,
+        "interpretation_ms": 27230
+      }
+    },
+    {
+      "id": "k04",
+      "subject": "sig-al",
+      "predicate": "aspect",
+      "object": {
+        "type": "text",
+        "value": "amber"
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 0
+      },
+      "provenance": {
+        "asserted_by": "nour",
+        "method": "observed",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 1600,
+        "record_ms": 27250,
+        "interpretation_ms": 27270
+      }
+    },
+    {
+      "id": "k05",
+      "subject": "sig-al",
+      "predicate": "clear",
+      "object": {
+        "type": "boolean",
+        "value": true
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 100
+      },
+      "provenance": {
+        "asserted_by": "nour",
+        "method": "reported",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 18400,
+        "record_ms": 39200,
+        "interpretation_ms": 39220
+      }
+    },
+    {
+      "id": "k06",
+      "subject": "sig-1a",
+      "predicate": "clear",
+      "object": {
+        "type": "boolean",
+        "value": false
+      },
+      "uncertainty": {
+        "kind": "unknown"
+      },
+      "provenance": {
+        "asserted_by": "nour",
+        "method": "observed",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 10600,
+        "record_ms": 35100,
+        "interpretation_ms": 35130
+      }
+    },
+    {
+      "id": "k07",
+      "subject": "sig-a1",
+      "predicate": "clear",
+      "object": {
+        "type": "boolean",
+        "value": false
+      },
+      "uncertainty": {
+        "kind": "unknown"
+      },
+      "provenance": {
+        "asserted_by": "nour",
+        "method": "inferred",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": null,
+        "record_ms": 29100,
+        "interpretation_ms": 29130
+      }
+    },
+    {
+      "id": "k08",
+      "subject": "sig-a1",
+      "predicate": "clear",
+      "object": {
+        "type": "boolean",
+        "value": false
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 750
+      },
+      "provenance": {
+        "asserted_by": "nour",
+        "method": "reported",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 3300,
+        "record_ms": 26200,
+        "interpretation_ms": 26230
+      }
+    },
+    {
+      "id": "k09",
+      "subject": "sig-al",
+      "predicate": "aspect",
+      "object": {
+        "type": "text",
+        "value": "green"
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 0
+      },
+      "provenance": {
+        "asserted_by": "nour",
+        "method": "inferred",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 5500,
+        "record_ms": 38200,
+        "interpretation_ms": 38220
+      }
+    },
+    {
+      "id": "k10",
+      "subject": "sig-al",
+      "predicate": "clear",
+      "object": {
+        "type": "boolean",
+        "value": true
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 700
+      },
+      "provenance": {
+        "asserted_by": "nour",
+        "method": "observed",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 12200,
+        "record_ms": 30500,
+        "interpretation_ms": 30530
+      }
+    }
+  ]
+}

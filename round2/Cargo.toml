@@ -1,0 +1,17 @@
+[package]
+name = "communications-round2"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Round 2 sender-to-receiver handoff for Communications #795; offline only"
+
+# Kept out of the root package so its pinned historical evidence inputs stay byte-identical.
+[workspace]
+
+[dependencies]
+communications-probe = { path = ".." }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[lints.rust]
+unsafe_code = "forbid"

@@ -1,0 +1,20 @@
+Authored synthetic report archive-boxes. All times are UTC epoch milliseconds. Assertion ids keep distinct claims apart; none is resolved truth.
+Entities (id: kind): box-1q: box, box-q1: box, box-q11: box, box-ql: box, box-qq: box, veda: agent, vera: agent, vero: agent.
+Relations (id: subject kind -> object kind): label: box -> text, pages: box -> integer.
+Every statement cites evidence e1, which is this report.
+veda, correcting themselves, method observed (saw for themselves), says box-ql had pages = 111 at 11100; recorded 36750, interpreted 36780. veda put confidence at 900 permille. (k04)
+Entry k13: at 13500, box-ql label was "final draft", according to vera (method observed (saw for themselves)), who put confidence at 100 permille. Written down at 21400 and read at 21420.
+Recorded at 35800 as k01 (interpreted 35830): label of box-ql = "final", happening at 3200. Source vera, method observed (saw for themselves); they gave no confidence.
+vero, method inferred (worked it out), says box-ql had label = "not final" at 2900; recorded 22000, interpreted 22020. vero put confidence at 750 permille. (k02)
+Entry k09: at 1000, box-ql pages was 11, according to vero (method inferred (worked it out)), who gave no confidence. Written down at 25100 and read at 25110.
+Recorded at 36700 as k03 (interpreted 36710): pages of box-ql = 11, happening at 13700. Source veda, method observed (saw for themselves); they put confidence at 450 permille.
+vera, method reported (passed on what they were told), says box-q11 had pages = 111 at 5600; recorded 20400, interpreted 20410. vera put confidence at 750 permille. (k16)
+Entry k15: at 12000, box-q11 pages was 1, according to vera (method observed (saw for themselves)), who put confidence at 1000 permille. Written down at 37100 and read at 37120.
+Recorded at 29000 as k08 (interpreted 29030): label of box-qq = "final draft", happening at an unknown time. Source vera, method inferred (worked it out); they gave no confidence.
+veda, method inferred (worked it out), says box-qq had pages = 1 at 8600; recorded 24500, interpreted 24520. veda put confidence at 700 permille. (k07)
+Entry k06: at 6900, box-qq pages was 11, according to veda (method observed (saw for themselves)), who put confidence at 1000 permille. Written down at 29100 and read at 29130.
+Recorded at 30700 as k12 (interpreted 30720): pages of box-qq = 11, happening at 16900. Source vera, method observed (saw for themselves); they gave no confidence.
+veda, method inferred (worked it out), says box-q1 had label = "final draft" at 4300; recorded 35200, interpreted 35230. veda put confidence at 100 permille. (k11)
+Entry k14: at an unknown time, box-ql label was "not final", according to vera (method inferred (worked it out)), who put confidence at 450 permille. Written down at 31500 and read at 31510.
+Recorded at 21900 as k10 (interpreted 21920): label of box-ql = "final draft", happening at an unknown time. Source vero, method reported (passed on what they were told); they put confidence at 1000 permille.
+vero, method inferred (worked it out), says box-q1 had pages = 11 at 6800; recorded 32800, interpreted 32820. vero put confidence at 900 permille. (k05)

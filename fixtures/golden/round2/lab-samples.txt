@@ -1,0 +1,21 @@
+Authored synthetic report lab-samples. All times are UTC epoch milliseconds. Assertion ids keep distinct claims apart; none is resolved truth.
+Entities (id: kind): assay: agent, s-007: sample, s-070: sample, s-077: sample, s-700: sample, s-707: sample, wan: agent, wen: agent.
+Relations (id: subject kind -> object kind): batch: sample -> text, positive: sample -> boolean, titre: sample -> integer.
+Every statement cites evidence e1, which is this report.
+wen, method observed (saw for themselves), says s-007 had positive = false at an unknown time; recorded 30300, interpreted 30310. wen put confidence at 450 permille. (k11)
+Entry k09: at an unknown time, s-700 positive was true, according to assay (method inferred (worked it out)), who put confidence at 100 permille. Written down at 22900 and read at 22930.
+Recorded at 21900 as k02 (interpreted 21920): titre of s-070 = 22, happening at 10500. Source wan, method reported (passed on what they were told); they put confidence at 100 permille.
+wen, method inferred (worked it out), says s-070 had positive = true at an unknown time; recorded 34500, interpreted 34520. wen put confidence at 100 permille. (k13)
+Entry k03: at 9100, s-700 batch was "lot 55", according to assay (method reported (passed on what they were told)), who gave no confidence. Written down at 36700 and read at 36720.
+Recorded at 36750 as k04 (interpreted 36780): batch of s-700 = "lot 50", happening at 4200. Source assay, correcting themselves, method reported (passed on what they were told); they put confidence at 100 permille.
+assay, method observed (saw for themselves), says s-077 had positive = false at 4000; recorded 33600, interpreted 33610. assay put confidence at 100 permille. (k06)
+Entry k07: at 10100, s-070 batch was "lot 55", according to wen (method observed (saw for themselves)), who put confidence at 100 permille. Written down at 31600 and read at 31630.
+Recorded at 32600 as k05 (interpreted 32620): titre of s-700 = 22, happening at 9900. Source wen, method observed (saw for themselves); they put confidence at 750 permille.
+wan, method observed (saw for themselves), says s-007 had titre = 2 at an unknown time; recorded 24600, interpreted 24610. wan put confidence at 750 permille. (k12)
+Entry k10: at 12300, s-700 batch was "lot 55", according to wan (method observed (saw for themselves)), who gave no confidence. Written down at 35500 and read at 35510.
+Recorded at 31000 as k15 (interpreted 31020): positive of s-070 = true, happening at an unknown time. Source wen, method inferred (worked it out); they gave no confidence.
+assay, method reported (passed on what they were told), says s-007 had batch = "lot 5" at an unknown time; recorded 20100, interpreted 20110. assay put confidence at 1000 permille. (k16)
+Entry k17: at 13100, s-700 titre was 20, according to wen (method inferred (worked it out)), who put confidence at 1000 permille. Written down at 26000 and read at 26010.
+Recorded at 21700 as k08 (interpreted 21710): batch of s-707 = "lot 5", happening at 14900. Source wan, method reported (passed on what they were told); they put confidence at 700 permille.
+assay, method observed (saw for themselves), says s-070 had titre = 20 at 1700; recorded 23100, interpreted 23110. assay put confidence at 100 permille. (k01)
+Entry k14: at 12500, s-700 positive was true, according to wen (method inferred (worked it out)), who put confidence at 0 permille. Written down at 38800 and read at 38830.

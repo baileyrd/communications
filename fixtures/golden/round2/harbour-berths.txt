@@ -1,0 +1,18 @@
+Authored synthetic report harbour-berths. All times are UTC epoch milliseconds. Assertion ids keep distinct claims apart; none is resolved truth.
+Entities (id: kind): berth-14: berth, berth-4: berth, berth-41: berth, mv-olra: vessel, mv-ora: vessel, mv-orla: vessel, mv-orlo: vessel, tomas: agent, tomos: agent.
+Relations (id: subject kind -> object kind): berth: vessel -> berth, moored: vessel -> boolean.
+Every statement cites evidence e1, which is this report.
+tomos, method observed (saw for themselves), says mv-orlo had moored = false at 8100; recorded 22700, interpreted 22730. tomos put confidence at 700 permille. (k09)
+Entry k05: at 16400, mv-olra berth was berth-41, according to tomas (method reported (passed on what they were told)), who gave no confidence. Written down at 34200 and read at 34230.
+Recorded at 29100 as k14 (interpreted 29130): moored of mv-orlo = false, happening at 6200. Source tomos, method observed (saw for themselves); they put confidence at 900 permille.
+tomas, correcting themselves, method reported (passed on what they were told), says mv-orlo had berth = berth-41 at 7700; recorded 21250, interpreted 21270. tomas put confidence at 1000 permille. (k04)
+Entry k07: at 7100, mv-olra moored was true, according to tomas (method observed (saw for themselves)), who put confidence at 0 permille. Written down at 38200 and read at 38210.
+Recorded at 30600 as k10 (interpreted 30630): moored of mv-olra = false, happening at 3800. Source tomas, method observed (saw for themselves); they gave no confidence.
+tomas, method inferred (worked it out), says mv-olra had berth = berth-41 at 13700; recorded 26300, interpreted 26320. tomas gave no confidence. (k06)
+Entry k08: at 6400, mv-orla moored was true, according to tomas (method inferred (worked it out)), who gave no confidence. Written down at 31900 and read at 31930.
+Recorded at 29200 as k02 (interpreted 29230): moored of mv-orla = true, happening at 6500. Source tomos, method reported (passed on what they were told); they put confidence at 1000 permille.
+tomos, method reported (passed on what they were told), says mv-olra had berth = berth-4 at 13000; recorded 23100, interpreted 23110. tomos gave no confidence. (k12)
+Entry k11: at 2500, mv-olra moored was false, according to tomos (method inferred (worked it out)), who put confidence at 700 permille. Written down at 23900 and read at 23920.
+Recorded at 25200 as k13 (interpreted 25220): moored of mv-orla = false, happening at 4500. Source tomos, method reported (passed on what they were told); they put confidence at 1000 permille.
+tomas, method observed (saw for themselves), says mv-orla had moored = false at 14800; recorded 37100, interpreted 37110. tomas gave no confidence. (k01)
+Entry k03: at 7000, mv-orlo berth was berth-14, according to tomas (method inferred (worked it out)), who gave no confidence. Written down at 21200 and read at 21230.
