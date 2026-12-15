@@ -228,7 +228,30 @@ class Round2Tests(unittest.TestCase):
         "def attempt(client, ledger, call):\n    body = message.encode()\n"
         "def plan(stage):\n    return []\n"
         "def check_calibration(outdir):\n    return 1\n"
-        "def run(client, outdir, stage, head=None):\n    return 1\n")
+        "def run(client, outdir, stage, head=None):\n"
+        "    if stage == 'main':\n        check_calibration(outdir)\n"
+        "    if old['models']['models'] != identity['models']:\n        raise SystemExit\n"
+        "    return attempt(client, ledger, call)\n"
+        "def main(argv=None):\n"
+        "    ap.add_argument('action', choices=['plan', 'run'])\n"
+        "    ap.add_argument('--stage')\n"
+        "    if args.action == 'plan':\n        pass\n"
+        "    elif args.action == 'adopt':\n        pass\n"
+        "    else:\n        live.gate(args.reviewed_head)\n        run(client, d, args.stage)\n")
+
+    PLUMBING = {
+        "ap.add_argument('action', choices=['plan', 'run'])": "ap.add_argument('action', choices=['plan', 'run', 'rebind-head'])",
+        "    ap.add_argument('--stage')\n": "    ap.add_argument('--stage')\n    ap.add_argument('--from-head')\n",
+        "    elif args.action == 'adopt':": "    elif args.action == 'rebind-head':\n        print(1)\n    elif args.action == 'adopt':",
+        "if old['models']['models'] != identity['models']:": "if stable_identity(old['models']['models']) != stable_identity(identity['models']):",
+    }
+
+    def with_plumbing(self):
+        text = self.RUNNER
+        for old, new in self.PLUMBING.items():
+            assert old in text
+            text = text.replace(old, new)
+        return text
 
     def repo_with_commits(self, *files):
         repo = pathlib.Path(tempfile.mkdtemp())
@@ -278,6 +301,10 @@ class Round2Tests(unittest.TestCase):
             'gate behavior': ('def check_calibration(outdir):\n    return 1', 'def check_calibration(outdir):\n    return 2'),
             'probe location': ("live.PROBE = 'p'", "live.PROBE = 'q'"),
             'call cap': ('MAX_CALLS = 1', 'MAX_CALLS = 9'),
+            'call loop gate': ("    if stage == 'main':\n        check_calibration(outdir)\n", ''),
+            'call loop dispatch': ('    return attempt(client, ledger, call)', '    return attempt(client, ledger, call) + attempt(client, ledger, call)'),
+            'cli gate': ('        live.gate(args.reviewed_head)\n', ''),
+            'cli stage handling': ("    ap.add_argument('--stage')\n", "    ap.add_argument('--stage', default='main')\n"),
         }
         repo, heads = self.repo_with_commits((runner, self.RUNNER),
                                              *[(runner, self.RUNNER.replace(*e)) for e in edits.values()])
@@ -290,16 +317,18 @@ class Round2Tests(unittest.TestCase):
                 r2.rebind(self.tmp, a, head, root=repo)
         self.assertEqual(before, (self.tmp / 'ledger.jsonl').read_bytes())  # nothing appended
 
-    def test_rebind_allows_changes_to_run_and_the_rebind_mechanics_only(self):
+    def test_rebind_allows_exactly_the_reviewed_plumbing(self):
         runner = 'scripts/round2-pilot.py'
-        good = self.RUNNER.replace('def run(client, outdir, stage, head=None):\n    return 1',
-                                   'import re\ndef run(client, outdir, stage, head=None):\n    return 3')
-        repo, (a, bad, ok) = self.repo_with_commits(
-            (runner, self.RUNNER), (runner, self.RUNNER.replace('return 1', 'return 3')), (runner, good))
+        plumbing = self.with_plumbing()
+        also_gate = plumbing.replace("        check_calibration(outdir)\n", "        pass\n")
+        also_cli = plumbing.replace("    ap.add_argument('--stage')\n", "    ap.add_argument('--stage', default='main')\n")
+        repo, (a, gate, cli, ok) = self.repo_with_commits(
+            (runner, self.RUNNER), (runner, also_gate), (runner, also_cli), (runner, plumbing + 'import re\n'))
         fake = self.fake(right=False)
         r2.run(fake.client, self.tmp, 'calibration', a)
-        with self.assertRaisesRegex(live.Refused, 'pinned runner code differs'):
-            r2.rebind(self.tmp, a, bad, root=repo)  # also changes build/request/gate code
+        for head in (gate, cli):
+            with self.assertRaisesRegex(live.Refused, 'pinned runner code differs'):
+                r2.rebind(self.tmp, a, head, root=repo)
         self.assertEqual(r2.rebind(self.tmp, a, ok, root=repo), [runner])
 
     def test_rebind_refuses_when_recorded_requests_would_render_differently(self):

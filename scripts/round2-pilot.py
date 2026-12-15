@@ -151,8 +151,42 @@ REBIND_ALLOWED = ('scripts/round2-pilot.py', 'scripts/test-round2-pilot.py', 'do
 # commits. Only the mechanics that this file describes may differ between them.
 REBIND_MAY_DIFFER = {'VOLATILE_ENTRY_FIELDS', 'stable_identity', 'REBIND_ALLOWED', 'REBIND_MAY_DIFFER',
                      'FULL_HEAD', 'pinned_surface', 'effective_head', 'verify_recorded_requests',
-                     'rebind', 'bind_head', 'run', 'main'}
+                     'rebind', 'bind_head', 'REBIND_PLUMBING', '_WithoutRebindPlumbing'}
+# The call loop and the CLI that gate and dispatch calls are pinned too. They are compared after
+# removing exactly the reviewed plumbing: the stable-identity wrapper in `run`, and the rebind-head
+# action, its argument and its choice in `main`.
+REBIND_PLUMBING = ('run', 'main')
 FULL_HEAD = re.compile(r'[0-9a-f]{40}')
+
+
+class _WithoutRebindPlumbing(ast.NodeTransformer):
+    def visit_Call(self, node):
+        if isinstance(node.func, ast.Name) and node.func.id == 'stable_identity' and len(node.args) == 1:
+            return self.visit(node.args[0])
+        return self.generic_visit(node)
+
+    def visit_If(self, node):
+        node = self.generic_visit(node)
+        test = node.test
+        if (isinstance(test, ast.Compare) and isinstance(test.left, ast.Attribute)
+                and test.left.attr == 'action' and len(test.comparators) == 1
+                and isinstance(test.comparators[0], ast.Constant)
+                and test.comparators[0].value == 'rebind-head'):
+            return node.orelse  # the rest of the chain takes the branch's place
+        return node
+
+    def visit_Expr(self, node):
+        call = node.value
+        if (isinstance(call, ast.Call) and isinstance(call.func, ast.Attribute) and call.func.attr == 'add_argument'
+                and call.args and isinstance(call.args[0], ast.Constant) and call.args[0].value == '--from-head'):
+            return None
+        return self.generic_visit(node)
+
+    def visit_List(self, node):
+        node = self.generic_visit(node)
+        if node.elts and all(isinstance(e, ast.Constant) and isinstance(e.value, str) for e in node.elts):
+            node.elts = [e for e in node.elts if e.value != 'rebind-head']
+        return node
 
 
 def pinned_surface(source: str) -> dict:
@@ -166,7 +200,9 @@ def pinned_surface(source: str) -> dict:
         if isinstance(node, (ast.Import, ast.ImportFrom)):
             imports.add(ast.dump(node))
         elif isinstance(node, (ast.FunctionDef, ast.ClassDef)):
-            if node.name not in REBIND_MAY_DIFFER:
+            if node.name in REBIND_PLUMBING:
+                surface[node.name] = ast.dump(_WithoutRebindPlumbing().visit(node))
+            elif node.name not in REBIND_MAY_DIFFER:
                 surface[node.name] = ast.dump(node)
         elif isinstance(node, (ast.Assign, ast.AnnAssign)):
             targets = node.targets if isinstance(node, ast.Assign) else [node.target]
