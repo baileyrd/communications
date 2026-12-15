@@ -35,9 +35,9 @@ def perfect(case):
 
 
 class Fake:
-    """Senders echo a marker; receivers answer perfectly or with nothing right."""
+    """Senders echo a marker; receivers answer perfectly, with nothing right, or malformed."""
 
-    def __init__(self, right=True, sender_status=200):
+    def __init__(self, right=True, sender_status=200, malformed=False):
         self.right, self.sender_status, self.posts = right, sender_status, []
         fake = self
         questions = {json.dumps([q['prompt'] for q in c['questions']]): case for case, c in SUITE.items()}
@@ -60,7 +60,10 @@ class Fake:
                 else:
                     asked = json.loads(text.split('Questions: ', 1)[1].split('\n', 1)[0])
                     case = questions[json.dumps([q['prompt'] for q in asked])]
-                    reply = perfect(case) if fake.right else '{}'
+                    reply = perfect(case) if fake.right else json.dumps(
+                        dict(json.loads(perfect(case)), reconstruction=[]))
+                    if malformed:
+                        reply = '{}'
                 self.send_response(status)
                 self.end_headers()
                 self.wfile.write(json.dumps({
@@ -127,6 +130,13 @@ class Round2Tests(unittest.TestCase):
         self.assertEqual(len(fake.posts), 0)
         r2.run(fake.client, self.tmp, 'calibration')
         with self.assertRaisesRegex(live.Refused, 'too easy'):
+            r2.run(fake.client, self.tmp, 'main')
+        self.assertEqual(len(fake.posts), 24)
+
+    def test_malformed_answers_do_not_count_as_a_hard_calibration(self):
+        fake = self.fake(malformed=True)
+        r2.run(fake.client, self.tmp, 'calibration')
+        with self.assertRaisesRegex(live.Refused, 'too few'):
             r2.run(fake.client, self.tmp, 'main')
         self.assertEqual(len(fake.posts), 24)
 

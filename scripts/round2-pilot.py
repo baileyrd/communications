@@ -222,7 +222,10 @@ def check_calibration(outdir: pathlib.Path) -> float:
              if c['call_id'] not in outcomes and outcomes.get(c.get('needs'), 'ok') == 'ok']
     if unrun:
         raise Refused(f'calibration is unfinished ({len(unrun)} calls not made)')
-    scores = [r['score'] for r in score(replay_lines(outdir, 'calibration')) if r['score']]
+    # A malformed reply says nothing about difficulty, so it neither counts toward the minimum
+    # nor lowers the accuracy.
+    scores = [r['score'] for r in score(replay_lines(outdir, 'calibration'))
+              if r['score'] and r['score']['valid_structured_response']]
     if len(scores) < MIN_SCORED:
         raise Refused(f'only {len(scores)} calibration answers could be scored; too few to judge difficulty')
     accuracy = sum(s['correct_assertions'] for s in scores) / sum(s['expected_assertions'] for s in scores)

@@ -31,7 +31,8 @@ untouched.
 
 168 calls in total, under a hard cap of 192 that counts failures. Calibration calls are reused by
 the main stage. The main stage is refused if calibration answers get 95% or more of assertions
-right, or if fewer than 12 of the 16 answers can be scored.
+right, or if fewer than 12 of the 16 answers are well-formed structured responses. Malformed
+answers are left out of that percentage.
 
 Temperature 0, `max_tokens` 8192, 900 s timeout, no retries. Calls are grouped by model, two swaps
 a stage. An unknown outcome stops the run for good. A sender that fails cleanly leaves its
