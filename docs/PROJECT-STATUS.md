@@ -1,7 +1,8 @@
 # Communications implementation checkpoint
 
-Round 2 of #795 (real sender-to-receiver handoff) is built and tested offline; see
-[round 2](ROUND2.md). No round 2 model call has been made or approved.
+2026-12-15: round 2 of #795 (real sender-to-receiver handoff) ran on BaileyAi, 168/168 calls; see
+[round 2 results](ROUND2-RESULTS.md) and the [plan](ROUND2.md). JSON beat prose; compact did not beat
+JSON. #795 stays incomplete.
 
 2026-12-14: the bounded #795 live pilot ran on BaileyAi (150/150 calls); see
 [live pilot results](LIVE-PILOT-RESULTS.md). #795 stays incomplete: three cases, no
