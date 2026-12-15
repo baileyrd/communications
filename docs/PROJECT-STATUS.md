@@ -1,5 +1,8 @@
 # Communications implementation checkpoint
 
+2026-12-15: #796 (M03) offline review: the [cost profile](M03-PROFILE.md) and [optimization review](M03-OPTIMIZATION.md)
+find output tokens about 80% of the total and no size bottleneck; live candidates go to round 3 under #795. No model call.
+
 2026-12-15: round 2 of #795 (real sender-to-receiver handoff) ran on BaileyAi, 168/168 calls; see
 [round 2 results](ROUND2-RESULTS.md) and the [plan](ROUND2.md). JSON beat prose; compact did not beat
 JSON. #795 stays incomplete.
