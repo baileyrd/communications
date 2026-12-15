@@ -7,6 +7,7 @@ checkpoint, the exclusive lock, no retries, and the reviewed-head gate. It has i
 directory and its own cap. No network without `--live` and the reviewed head.
 """
 import argparse
+import ast
 import importlib.util
 import json
 import re
@@ -145,25 +146,71 @@ def stable_identity(models: dict) -> dict:
 # Request rendering (round2/, fixtures/, the probe) must be byte-identical, and the manifest's
 # request provenance is still compared on resume.
 REBIND_ALLOWED = ('scripts/round2-pilot.py', 'scripts/test-round2-pilot.py', 'docs/ROUND2.md')
+# Inside the runner itself, everything that decides what is sent: the request and body building, the
+# plan, and the settings. These must be identical in both commits, not merely produce the same digests.
+REQUEST_CODE = {'functions': ('request_bytes', 'attempt', 'plan'),
+                'constants': ('CASES', 'CALIBRATION', 'ARMS', 'DIRECTIONS', 'SETTINGS', 'TIMEOUT_S', 'MAX_CALLS')}
 FULL_HEAD = re.compile(r'[0-9a-f]{40}')
 
 
-def effective_head(manifest: dict):
-    rebinds = manifest.get('rebinds') or []
-    return rebinds[-1].get('to') if rebinds else manifest.get('head')
+def request_surface(source: str) -> dict:
+    """The syntax trees of the request-deciding code in a runner source, by name."""
+    surface = {}
+    for node in ast.parse(source).body:
+        if isinstance(node, ast.FunctionDef) and node.name in REQUEST_CODE['functions']:
+            surface[node.name] = ast.dump(node)
+        elif isinstance(node, ast.Assign):
+            for target in node.targets:
+                if isinstance(target, ast.Name) and target.id in REQUEST_CODE['constants']:
+                    surface[target.id] = ast.dump(node.value)
+    missing = (set(REQUEST_CODE['functions']) | set(REQUEST_CODE['constants'])) - set(surface)
+    if missing:
+        raise Refused(f'cannot find request code: {sorted(missing)}')
+    return surface
 
 
-def rebind(outdir: pathlib.Path, old: str, new: str, root: pathlib.Path = None) -> list[str]:
+def effective_head(manifest: dict, ledger: 'live.Ledger') -> str:
+    """The head a run is bound to: where it started, moved along its durable rebind records.
+
+    The ledger is the record of truth, so an interrupted rebind can never leave the manifest and
+    the binding disagreeing.
+    """
+    current = manifest.get('head')
+    for record in ledger.of('rebind'):
+        if record.get('from') != current:
+            raise Refused('the rebind records do not form a chain from the head the run started on')
+        current = record.get('to')
+    return current
+
+
+def verify_recorded_requests(ledger: 'live.Ledger') -> None:
+    """Every request already sent must render to the same bytes under the code now checked out."""
+    calls = {c['call_id']: c for c in plan('main')}
+    for intent in ledger.of('intent'):
+        call = calls.get(intent['call_id'])
+        if call is None:
+            raise Refused(f"unplanned call in the ledger: {intent['call_id']}")
+        message = None
+        if 'needs' in call:
+            sent = ledger.outcome(call['needs'])
+            message = sent['content'] if sent else None
+        rendered = request_bytes(call['case'], call['role'], call['arm'], message)
+        if live.digest(rendered) != intent['request_sha256']:
+            raise Refused(f"{intent['call_id']} would now render a different request")
+
+
+def rebind(outdir: pathlib.Path, old: str, new: str, root: pathlib.Path = None, verify: bool = True) -> list[str]:
     """Offline: move a run to a later reviewed commit that changed only runner code and notes."""
     root = root or live.ROOT
     if not all(isinstance(h, str) and FULL_HEAD.fullmatch(h) for h in (old, new)):
         raise Refused('rebind needs two full 40-character heads')
     with live.owned(outdir):
         path = outdir / 'manifest.json'
-        if not path.exists():
-            raise Refused('no manifest to rebind')
-        manifest = json.loads(path.read_text())
-        current = effective_head(manifest)
+        if not path.exists() or not (outdir / 'ledger.jsonl').exists():
+            raise Refused('no run to rebind')
+        ledger = live.Ledger(outdir / 'ledger.jsonl')
+        ledger.check_resumable()
+        current = effective_head(json.loads(path.read_text()), ledger)
         if current != old:
             raise Refused(f'the run is bound to {str(current)[:12]}, not {old[:12]}')
         if old == new:
@@ -177,11 +224,17 @@ def rebind(outdir: pathlib.Path, old: str, new: str, root: pathlib.Path = None) 
         foreign = [f for f in files if f not in REBIND_ALLOWED]
         if foreign:
             raise Refused(f'those commits change more than the runner and its notes: {foreign[:5]}')
-        ledger = live.Ledger(outdir / 'ledger.jsonl')
-        ledger.check_resumable()
+        shown = [live._git('show', f'{h}:scripts/round2-pilot.py', root=root) for h in (old, new)]
+        if any(p.returncode for p in shown):
+            raise Refused('cannot read the runner at one of the heads')
+        before, after = (request_surface(p.stdout.decode()) for p in shown)
+        changed = sorted(k for k in before.keys() | after.keys() if before.get(k) != after.get(k))
+        if changed:
+            raise Refused(f'request-deciding runner code differs between the heads: {changed}')
+        if verify:
+            verify_recorded_requests(ledger)
+        # One appended record is the whole move, so an interrupted rebind cannot half-apply.
         ledger.append({'kind': 'rebind', 'from': old, 'to': new, 'files': files, 'at': time.time()})
-        manifest['rebinds'] = (manifest.get('rebinds') or []) + [{'from': old, 'to': new, 'files': files}]
-        path.write_text(json.dumps(manifest, indent=2, sort_keys=True) + '\n')
         return files
 
 
@@ -198,13 +251,13 @@ def bind_head(outdir: pathlib.Path, head: str) -> None:
             raise Refused('the ledger exists but the manifest is missing; not rebinding the run')
         return
     try:
-        bound = effective_head(json.loads(path.read_text()))
+        bound = effective_head(json.loads(path.read_text()), live.Ledger(outdir / 'ledger.jsonl'))
     except ValueError as exc:
         raise Refused(f'manifest is unreadable: {exc}')
     if not isinstance(bound, str) or not re.fullmatch(r'[0-9a-f]{40}', bound):
         raise Refused('the manifest does not record the head this run started on; not resuming')
     if bound != head:
-        raise Refused(f'this run started on {bound[:12]}; refusing to resume on {head[:12]}')
+        raise Refused(f'this run is bound to {bound[:12]}; refusing to resume on {head[:12]}')
 
 
 def run(client, outdir: pathlib.Path, stage: str, head: str = None) -> int:
@@ -365,6 +418,8 @@ def main(argv=None) -> int:
         elif args.action == 'rebind-head':
             if not (args.from_head and args.reviewed_head):
                 raise Refused('rebind-head needs --from-head and --reviewed-head')
+            live.gate(args.reviewed_head)
+            build_probe()
             live.gate(args.reviewed_head)
             print('rebound; files changed:', rebind(live.RUN_DIR, args.from_head, args.reviewed_head))
         elif args.action == 'adopt':

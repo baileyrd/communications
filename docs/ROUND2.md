@@ -40,8 +40,10 @@ A run is bound to the exact reviewed commit it started on: the commit is recorde
 and a resume on any other commit, or on a manifest without one, is refused inside the run lock
 before any replay, model-list read or call.
 `rebind-head --from-head OLD --reviewed-head NEW` (offline) moves a run to a later reviewed commit, but only
-across commits that changed nothing except the runner, its tests and these notes, so every request
-stays byte-identical. The move is recorded in the ledger and the manifest.
+across commits that changed nothing except the runner, its tests and these notes, and only if the
+runner's request-deciding code (request building, plan, settings) is syntactically identical in both and
+every request already in the ledger still renders to the same digest. The move is one appended ledger
+record, and the binding is derived from the ledger, so an interrupted rebind cannot half-apply.
 
 On resume the model list is compared without its `created` clock and loaded/unloaded `status`,
 which change between reads of the same models. Any other change in what the server exposes refuses.

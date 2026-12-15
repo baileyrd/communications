@@ -220,36 +220,76 @@ class Round2Tests(unittest.TestCase):
         fake.extra = {}
         self.assertEqual(r2.run(fake.client, self.tmp, 'main', A), 168)
 
-    def test_rebind_only_across_runner_and_notes_and_only_forward(self):
+    RUNNER = (
+        "CASES = ['a']\nCALIBRATION = ['a']\nARMS = ['prose']\nDIRECTIONS = ()\nSETTINGS = {}\n"
+        "TIMEOUT_S = 1\nMAX_CALLS = 1\n"
+        "def request_bytes(case, role, arm, message=None):\n    return message\n"
+        "def attempt(client, ledger, call):\n    body = message.encode()\n"
+        "def plan(stage):\n    return []\n")
+
+    def repo_with_commits(self, *files):
         repo = pathlib.Path(tempfile.mkdtemp())
         self.addCleanup(subprocess.run, ['rm', '-rf', str(repo)])
+
         def git(*a):
             return subprocess.run(['git', '-c', 'user.name=t', '-c', 'user.email=t@t', *a], cwd=repo,
                                   check=True, capture_output=True, text=True).stdout.strip()
         git('init', '-q')
-        def commit(name, text):
+        heads = []
+        for name, text in files:
             path = repo / name
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(text)
             git('add', '-A')
-            git('commit', '-qm', text)
-            return git('rev-parse', 'HEAD')
-        a = commit('scripts/round2-pilot.py', '1')
-        b = commit('scripts/round2-pilot.py', '2')
-        c = commit('round2/src/lib.rs', '3')
+            git('commit', '-qm', text[-20:] or 'x')
+            heads.append(git('rev-parse', 'HEAD'))
+        return repo, heads
+
+    def test_rebind_only_across_runner_and_notes_and_only_forward(self):
+        runner = 'scripts/round2-pilot.py'
+        repo, (a, b, c, d) = self.repo_with_commits(
+            (runner, self.RUNNER), (runner, self.RUNNER + '# a comment, an unrelated change\n'),
+            ('round2/src/lib.rs', 'x'), (runner, self.RUNNER))
         fake = self.fake(right=False)
         r2.run(fake.client, self.tmp, 'calibration', a)
-        before = (self.tmp / 'ledger.jsonl').read_bytes()
-        for old, new in ((a, c), (b, a), ('x', b), (a, a)):  # request code, backwards, malformed, same
+        before = {n: (self.tmp / n).read_bytes() for n in ('ledger.jsonl', 'manifest.json')}
+        for old, new in ((a, c), (a, d), (b, a), ('x', b), (a, a)):  # request code, backwards, malformed, same
             with self.assertRaises(live.Refused):
                 r2.rebind(self.tmp, old, new, root=repo)
-        self.assertEqual(before, (self.tmp / 'ledger.jsonl').read_bytes())
-        self.assertEqual(r2.rebind(self.tmp, a, b, root=repo), ['scripts/round2-pilot.py'])
+        self.assertEqual(before, {n: (self.tmp / n).read_bytes() for n in before})
+        self.assertEqual(r2.rebind(self.tmp, a, b, root=repo), [runner])
+        self.assertEqual(before['manifest.json'], (self.tmp / 'manifest.json').read_bytes())  # ledger only
         with self.assertRaisesRegex(live.Refused, 'not'):
             r2.rebind(self.tmp, a, b, root=repo)  # already moved on
         with self.assertRaises(live.Refused):
             r2.run(fake.client, self.tmp, 'main', a)  # the old head no longer resumes
         self.assertEqual(r2.run(fake.client, self.tmp, 'main', b), 168)
+
+    def test_rebind_refuses_changed_request_code_even_if_files_are_allowed(self):
+        runner = 'scripts/round2-pilot.py'
+        repo, (a, b) = self.repo_with_commits(
+            (runner, self.RUNNER), (runner, self.RUNNER.replace('message.encode()', 'message.upper().encode()')))
+        fake = self.fake(right=False)
+        r2.run(fake.client, self.tmp, 'calibration', a)
+        before = (self.tmp / 'ledger.jsonl').read_bytes()
+        with self.assertRaisesRegex(live.Refused, 'request-deciding runner code differs'):
+            r2.rebind(self.tmp, a, b, root=repo)
+        self.assertEqual(before, (self.tmp / 'ledger.jsonl').read_bytes())
+
+    def test_rebind_refuses_when_recorded_requests_would_render_differently(self):
+        runner = 'scripts/round2-pilot.py'
+        repo, (a, b) = self.repo_with_commits(
+            (runner, self.RUNNER), (runner, self.RUNNER + '# notes\n'))
+        fake = self.fake(right=False)
+        r2.run(fake.client, self.tmp, 'calibration', a)
+        real = r2.request_bytes
+        r2.request_bytes = lambda case, role, arm, message=None: real(case, role, arm, message and message.upper())
+        try:
+            with self.assertRaisesRegex(live.Refused, 'different request'):
+                r2.rebind(self.tmp, a, b, root=repo)
+        finally:
+            r2.request_bytes = real
+        self.assertEqual(r2.rebind(self.tmp, a, b, root=repo), [runner])
 
     def test_failed_sender_skips_its_receiver(self):
         fake = self.fake(sender_status=500)
