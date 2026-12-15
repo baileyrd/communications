@@ -130,6 +130,61 @@ def provenance() -> dict:
     return {'probe_sha256': live.digest(live.PROBE.read_bytes()), 'requests_sha256': fixed}
 
 
+# What a model-list entry may differ in between two reads of the same models: the server's clock
+# and whether the model is loaded right now. Everything else must match for a run to resume.
+VOLATILE_ENTRY_FIELDS = ('created', 'status')
+
+
+def stable_identity(models: dict) -> dict:
+    return {alias: {**info, 'entry': {k: v for k, v in info['entry'].items()
+                                      if k not in VOLATILE_ENTRY_FIELDS}}
+            for alias, info in models.items()}
+
+
+# A rebind may only cross commits that change these files: the runner, its tests and its notes.
+# Request rendering (round2/, fixtures/, the probe) must be byte-identical, and the manifest's
+# request provenance is still compared on resume.
+REBIND_ALLOWED = ('scripts/round2-pilot.py', 'scripts/test-round2-pilot.py', 'docs/ROUND2.md')
+FULL_HEAD = re.compile(r'[0-9a-f]{40}')
+
+
+def effective_head(manifest: dict):
+    rebinds = manifest.get('rebinds') or []
+    return rebinds[-1].get('to') if rebinds else manifest.get('head')
+
+
+def rebind(outdir: pathlib.Path, old: str, new: str, root: pathlib.Path = None) -> list[str]:
+    """Offline: move a run to a later reviewed commit that changed only runner code and notes."""
+    root = root or live.ROOT
+    if not all(isinstance(h, str) and FULL_HEAD.fullmatch(h) for h in (old, new)):
+        raise Refused('rebind needs two full 40-character heads')
+    with live.owned(outdir):
+        path = outdir / 'manifest.json'
+        if not path.exists():
+            raise Refused('no manifest to rebind')
+        manifest = json.loads(path.read_text())
+        current = effective_head(manifest)
+        if current != old:
+            raise Refused(f'the run is bound to {str(current)[:12]}, not {old[:12]}')
+        if old == new:
+            raise Refused('already bound to that head')
+        if live._git('merge-base', '--is-ancestor', old, new, root=root).returncode:
+            raise Refused('the new head does not descend from the head the run is bound to')
+        diff = live._git('diff', '--name-only', '-z', old, new, root=root)
+        if diff.returncode:
+            raise Refused('cannot compare the two heads')
+        files = [f for f in diff.stdout.decode().split('\0') if f]
+        foreign = [f for f in files if f not in REBIND_ALLOWED]
+        if foreign:
+            raise Refused(f'those commits change more than the runner and its notes: {foreign[:5]}')
+        ledger = live.Ledger(outdir / 'ledger.jsonl')
+        ledger.check_resumable()
+        ledger.append({'kind': 'rebind', 'from': old, 'to': new, 'files': files, 'at': time.time()})
+        manifest['rebinds'] = (manifest.get('rebinds') or []) + [{'from': old, 'to': new, 'files': files}]
+        path.write_text(json.dumps(manifest, indent=2, sort_keys=True) + '\n')
+        return files
+
+
 def bind_head(outdir: pathlib.Path, head: str) -> None:
     """A run belongs to the exact reviewed commit it started on; refuse anything else on resume.
 
@@ -143,7 +198,7 @@ def bind_head(outdir: pathlib.Path, head: str) -> None:
             raise Refused('the ledger exists but the manifest is missing; not rebinding the run')
         return
     try:
-        bound = json.loads(path.read_text()).get('head')
+        bound = effective_head(json.loads(path.read_text()))
     except ValueError as exc:
         raise Refused(f'manifest is unreadable: {exc}')
     if not isinstance(bound, str) or not re.fullmatch(r'[0-9a-f]{40}', bound):
@@ -169,7 +224,7 @@ def run(client, outdir: pathlib.Path, stage: str, head: str = None) -> int:
             for key in ('plan_sha256', 'settings', 'timeout_s'):
                 if old[key] != manifest[key]:
                     raise Refused(f'{key} differs from the existing run')
-            if old['models']['models'] != identity['models']:
+            if stable_identity(old['models']['models']) != stable_identity(identity['models']):
                 raise Refused('exposed model identity changed since the run began; not resuming')
             if old['provenance']['requests_sha256'] != manifest['provenance']['requests_sha256']:
                 raise Refused('the probe now renders different requests than at the start of the run')
@@ -295,9 +350,10 @@ def export(outdir: pathlib.Path, dest: pathlib.Path) -> int:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument('action', choices=['plan', 'run', 'calibration-score', 'export', 'adopt'])
+    ap.add_argument('action', choices=['plan', 'run', 'calibration-score', 'export', 'adopt', 'rebind-head'])
     ap.add_argument('--stage', choices=['calibration', 'main'])
     ap.add_argument('--live', action='store_true', help='allow network access')
+    ap.add_argument('--from-head', help='rebind-head: the head the run is currently bound to')
     ap.add_argument('--reviewed-head', help='exact reviewed git head required for live runs')
     ap.add_argument('--out', type=pathlib.Path, help='export destination')
     args = ap.parse_args(argv)
@@ -306,6 +362,11 @@ def main(argv=None) -> int:
             cal, full = plan('calibration'), plan('main')
             print(f'calibration {len(cal)} calls, main {len(full) - len(cal)} more, total {len(full)} '
                   f'(cap {MAX_CALLS}); no network')
+        elif args.action == 'rebind-head':
+            if not (args.from_head and args.reviewed_head):
+                raise Refused('rebind-head needs --from-head and --reviewed-head')
+            live.gate(args.reviewed_head)
+            print('rebound; files changed:', rebind(live.RUN_DIR, args.from_head, args.reviewed_head))
         elif args.action == 'adopt':
             live.adopt(live.RUN_DIR)
         elif args.action == 'export':

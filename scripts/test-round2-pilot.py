@@ -42,6 +42,7 @@ class Fake:
 
     def __init__(self, right=True, sender_status=200, malformed=False, malformed_receivers=0):
         self.right, self.sender_status, self.posts, self.gets = right, sender_status, [], 0
+        self.extra = {}
         self.bad_left = malformed_receivers
         fake = self
         questions = {json.dumps([q['prompt'] for q in c['questions']]): case for case, c in SUITE.items()}
@@ -54,7 +55,10 @@ class Fake:
                 fake.gets += 1
                 self.send_response(200)
                 self.end_headers()
-                self.wfile.write(json.dumps({'data': [{'id': r2.A}, {'id': r2.B}]}).encode())
+                # The clock and the loaded state move between reads, as on the real server.
+                self.wfile.write(json.dumps({'data': [
+                    {'id': m, 'created': 1000 + fake.gets, 'status': {'value': 'loaded' if fake.gets % 2 else 'unloaded'},
+                     **fake.extra} for m in (r2.A, r2.B)]}).encode())
 
             def do_POST(self):
                 body = json.loads(self.rfile.read(int(self.headers['Content-Length'])))
@@ -205,6 +209,47 @@ class Round2Tests(unittest.TestCase):
         self.assertIn('unfinished', report['decision'])
         with self.assertRaisesRegex(live.Refused, 'unfinished'):
             r2.check_calibration(self.tmp)
+
+    def test_resume_ignores_clock_and_loaded_state_but_not_real_identity_changes(self):
+        fake = self.fake(right=False)
+        r2.run(fake.client, self.tmp, 'calibration', A)
+        fake.extra = {'owned_by': 'someone-else'}
+        with self.assertRaisesRegex(live.Refused, 'identity changed'):
+            r2.run(fake.client, self.tmp, 'main', A)
+        self.assertEqual(len(fake.posts), 24)
+        fake.extra = {}
+        self.assertEqual(r2.run(fake.client, self.tmp, 'main', A), 168)
+
+    def test_rebind_only_across_runner_and_notes_and_only_forward(self):
+        repo = pathlib.Path(tempfile.mkdtemp())
+        self.addCleanup(subprocess.run, ['rm', '-rf', str(repo)])
+        def git(*a):
+            return subprocess.run(['git', '-c', 'user.name=t', '-c', 'user.email=t@t', *a], cwd=repo,
+                                  check=True, capture_output=True, text=True).stdout.strip()
+        git('init', '-q')
+        def commit(name, text):
+            path = repo / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text)
+            git('add', '-A')
+            git('commit', '-qm', text)
+            return git('rev-parse', 'HEAD')
+        a = commit('scripts/round2-pilot.py', '1')
+        b = commit('scripts/round2-pilot.py', '2')
+        c = commit('round2/src/lib.rs', '3')
+        fake = self.fake(right=False)
+        r2.run(fake.client, self.tmp, 'calibration', a)
+        before = (self.tmp / 'ledger.jsonl').read_bytes()
+        for old, new in ((a, c), (b, a), ('x', b), (a, a)):  # request code, backwards, malformed, same
+            with self.assertRaises(live.Refused):
+                r2.rebind(self.tmp, old, new, root=repo)
+        self.assertEqual(before, (self.tmp / 'ledger.jsonl').read_bytes())
+        self.assertEqual(r2.rebind(self.tmp, a, b, root=repo), ['scripts/round2-pilot.py'])
+        with self.assertRaisesRegex(live.Refused, 'not'):
+            r2.rebind(self.tmp, a, b, root=repo)  # already moved on
+        with self.assertRaises(live.Refused):
+            r2.run(fake.client, self.tmp, 'main', a)  # the old head no longer resumes
+        self.assertEqual(r2.run(fake.client, self.tmp, 'main', b), 168)
 
     def test_failed_sender_skips_its_receiver(self):
         fake = self.fake(sender_status=500)

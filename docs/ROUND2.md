@@ -39,6 +39,12 @@ main stage will apply.
 A run is bound to the exact reviewed commit it started on: the commit is recorded in the manifest,
 and a resume on any other commit, or on a manifest without one, is refused inside the run lock
 before any replay, model-list read or call.
+`rebind-head --from-head OLD --reviewed-head NEW` (offline) moves a run to a later reviewed commit, but only
+across commits that changed nothing except the runner, its tests and these notes, so every request
+stays byte-identical. The move is recorded in the ledger and the manifest.
+
+On resume the model list is compared without its `created` clock and loaded/unloaded `status`,
+which change between reads of the same models. Any other change in what the server exposes refuses.
 
 Temperature 0, `max_tokens` 8192, 900 s timeout, no retries. Calls are grouped by model, two swaps
 a stage. An unknown outcome stops the run for good. A sender that fails cleanly leaves its
