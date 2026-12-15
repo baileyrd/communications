@@ -1,0 +1,18 @@
+[package]
+name = "communications-round3"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Round 3 for Communications #795: is JSON's advantage schema copying? Offline only"
+
+# Its own crate, so pinned historical inputs and the round 2 request code stay byte-identical.
+[workspace]
+
+[dependencies]
+communications-probe = { path = ".." }
+communications-round2 = { path = "../round2" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[lints.rust]
+unsafe_code = "forbid"
