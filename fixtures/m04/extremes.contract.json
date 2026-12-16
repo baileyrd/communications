@@ -1,0 +1,226 @@
+{
+  "version": "0.1-draft",
+  "entities": {
+    "observer": {
+      "kind": "person"
+    },
+    "v1": {
+      "kind": "valve"
+    },
+    "r1": {
+      "kind": "room"
+    },
+    "ünï😀": {
+      "kind": "person"
+    },
+    "z": {
+      "kind": "valve"
+    }
+  },
+  "relations": {
+    "open": {
+      "subject_kind": "valve",
+      "object_kind": "boolean"
+    },
+    "located_in": {
+      "subject_kind": "valve",
+      "object_kind": "room"
+    },
+    "note": {
+      "subject_kind": "valve",
+      "object_kind": "text"
+    },
+    "count": {
+      "subject_kind": "valve",
+      "object_kind": "integer"
+    },
+    "flag": {
+      "subject_kind": "valve",
+      "object_kind": "boolean"
+    }
+  },
+  "evidence": {
+    "e1": {
+      "sha256": "4ecc52e6ee2c4e8dfc3035ee236eb8b1476bbb8b836d834fecb532dac6b37989",
+      "locator": "fixtures/observation.txt"
+    },
+    "e2": {
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "locator": "x\u0000y ≠ 😀"
+    }
+  },
+  "assertions": [
+    {
+      "id": "a1",
+      "subject": "v1",
+      "predicate": "open",
+      "object": {
+        "type": "boolean",
+        "value": true
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 800
+      },
+      "provenance": {
+        "asserted_by": "observer",
+        "method": "reported",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 1700000000000,
+        "record_ms": 1700000001000,
+        "interpretation_ms": 1700000002000
+      }
+    },
+    {
+      "id": "a2",
+      "subject": "v1",
+      "predicate": "located_in",
+      "object": {
+        "type": "entity",
+        "value": "r1"
+      },
+      "uncertainty": {
+        "kind": "unknown"
+      },
+      "provenance": {
+        "asserted_by": "observer",
+        "method": "reported",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 1700000000000,
+        "record_ms": 1700000001000,
+        "interpretation_ms": 1700000002000
+      }
+    },
+    {
+      "id": "a3",
+      "subject": "z",
+      "predicate": "note",
+      "object": {
+        "type": "text",
+        "value": "é ≠ é\n\\\"\u0000😀"
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 0
+      },
+      "provenance": {
+        "asserted_by": "ünï😀",
+        "method": "observed",
+        "evidence": [
+          "e1",
+          "e2"
+        ]
+      },
+      "times": {
+        "event_ms": null,
+        "record_ms": -9223372036854775808,
+        "interpretation_ms": 9223372036854775807
+      }
+    },
+    {
+      "id": "a4",
+      "subject": "z",
+      "predicate": "count",
+      "object": {
+        "type": "integer",
+        "value": 9223372036854775807
+      },
+      "uncertainty": {
+        "kind": "confidence",
+        "permille": 1000
+      },
+      "provenance": {
+        "asserted_by": "observer",
+        "method": "inferred",
+        "evidence": [
+          "e2"
+        ]
+      },
+      "times": {
+        "event_ms": -1,
+        "record_ms": 0,
+        "interpretation_ms": 1
+      }
+    },
+    {
+      "id": "a5",
+      "subject": "z",
+      "predicate": "count",
+      "object": {
+        "type": "integer",
+        "value": -9223372036854775808
+      },
+      "uncertainty": {
+        "kind": "unknown"
+      },
+      "provenance": {
+        "asserted_by": "observer",
+        "method": "reported",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 0,
+        "record_ms": 0,
+        "interpretation_ms": 0
+      }
+    },
+    {
+      "id": "a6",
+      "subject": "z",
+      "predicate": "flag",
+      "object": {
+        "type": "boolean",
+        "value": false
+      },
+      "uncertainty": {
+        "kind": "unknown"
+      },
+      "provenance": {
+        "asserted_by": "observer",
+        "method": "observed",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 1,
+        "record_ms": 2,
+        "interpretation_ms": 3
+      }
+    },
+    {
+      "id": "a7",
+      "subject": "z",
+      "predicate": "note",
+      "object": {
+        "type": "text",
+        "value": ""
+      },
+      "uncertainty": {
+        "kind": "unknown"
+      },
+      "provenance": {
+        "asserted_by": "observer",
+        "method": "observed",
+        "evidence": [
+          "e1"
+        ]
+      },
+      "times": {
+        "event_ms": 1,
+        "record_ms": 2,
+        "interpretation_ms": 3
+      }
+    }
+  ]
+}
