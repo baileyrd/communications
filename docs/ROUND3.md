@@ -1,6 +1,7 @@
 # Round 3: is JSON's advantage just schema copying? (#795)
 
-Built and tested offline. **No model call has been made, and a live run needs an approved call cap.**
+Run on 2026-12-16 at an approved cap of 144 calls; see [results](ROUND3-RESULTS.md). The text below is
+the plan as set before the run.
 
 ## Why
 In [round 2](ROUND2-RESULTS.md) JSON scored 33 points above prose. Nearly all of the gap is one
