@@ -1,0 +1,81 @@
+{
+  "listing_sha256": "9b5e39529c351700d34a74b827535f515d9207abe8eff86c0644091b92b5108e",
+  "models": {
+    "gpt-oss-120b": {
+      "entry": {
+        "architecture": {
+          "input_modalities": [
+            "text"
+          ],
+          "modality": "text->text",
+          "output_modalities": [
+            "text"
+          ]
+        },
+        "capabilities": {
+          "function_calling": true
+        },
+        "context_length": 65536,
+        "context_window": 65536,
+        "created": 1797379719,
+        "id": "gpt-oss-120b",
+        "meta": {
+          "llamaswap": {
+            "type": "model"
+          },
+          "n_ctx": 65536
+        },
+        "object": "model",
+        "owned_by": "llama-swap",
+        "status": {
+          "value": "unloaded"
+        },
+        "supported_parameters": [
+          "tools",
+          "tool_choice"
+        ]
+      },
+      "identifier": null,
+      "independently_verified": false,
+      "pinned": false
+    },
+    "qwen3.6-35b-a3b": {
+      "entry": {
+        "architecture": {
+          "input_modalities": [
+            "text"
+          ],
+          "modality": "text->text",
+          "output_modalities": [
+            "text"
+          ]
+        },
+        "capabilities": {
+          "function_calling": true
+        },
+        "context_length": 65536,
+        "context_window": 65536,
+        "created": 1797379719,
+        "id": "qwen3.6-35b-a3b",
+        "meta": {
+          "llamaswap": {
+            "type": "model"
+          },
+          "n_ctx": 65536
+        },
+        "object": "model",
+        "owned_by": "llama-swap",
+        "status": {
+          "value": "unloaded"
+        },
+        "supported_parameters": [
+          "tools",
+          "tool_choice"
+        ]
+      },
+      "identifier": null,
+      "independently_verified": false,
+      "pinned": false
+    }
+  }
+}

@@ -6,7 +6,8 @@ find output tokens about 80% of the total and no size bottleneck; live candidate
 2026-12-15: round 2 of #795 (real sender-to-receiver handoff) ran on BaileyAi, 168/168 calls; see
 [round 2 results](ROUND2-RESULTS.md) and the [plan](ROUND2.md). JSON beat prose; compact did not beat
 JSON. #795 stays incomplete. JSON's lead was later traced to one field and one receiver;
-[round 3](ROUND3.md) is built to test why, and has made no model call.
+[round 3](ROUND3-RESULTS.md) (144/144 calls) confirmed the answer-schema example caused it, and found no
+JSON advantage over a plain report once that is removed.
 
 2026-12-14: the bounded #795 live pilot ran on BaileyAi (150/150 calls); see
 [live pilot results](LIVE-PILOT-RESULTS.md). #795 stays incomplete: three cases, no
