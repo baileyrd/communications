@@ -19,6 +19,7 @@ pub fn check<R: Replica>(
     replicas: usize,
     seed: u64,
 ) -> Result<(), String> {
+    crate::oracle::validate(ops)?;
     let want = expected(ops);
     let mut rng = Rng::new(seed);
     for n in 0..replicas {
@@ -62,14 +63,19 @@ mod tests {
         IgnoreRemove,
         ArrivalOrderTitle,
         ResurrectOnLateOp,
-        DropComplete,
+        DropSetCompleted,
+        /// `done` sticks once set, as in the first slice's monotonic flag.
+        MonotonicDone,
+        EraseAll,
+        /// Skips the op with the highest stamp, which only the test harness knows.
+        OmitFinalUpdate(Stamp),
     }
 
     #[derive(Default, Clone)]
     struct Rec {
         added: bool,
         removed: bool,
-        done: bool,
+        done: Option<(Stamp, bool)>,
         title: Option<(Stamp, String)>,
     }
 
@@ -88,32 +94,52 @@ mod tests {
         }
     }
 
+    fn newer<T>(slot: &mut Option<(Stamp, T)>, stamp: Stamp, v: T, always: bool) {
+        if always || slot.as_ref().is_none_or(|(s, _)| stamp > *s) {
+            *slot = Some((stamp, v));
+        }
+    }
+
     impl Replica for Ref {
         fn apply(&mut self, o: &StampedOp) {
             let flaw = self.flaw;
+            if flaw == Flaw::OmitFinalUpdate(o.stamp) {
+                return;
+            }
             let rec = self.recs.entry(o.op.id()).or_default();
             match &o.op {
                 Op::Add { title, .. } | Op::Edit { title, .. } => {
-                    if matches!(o.op, Op::Add { .. }) {
+                    if let Op::Add { .. } = o.op {
                         rec.added = true;
+                        newer(&mut rec.done, o.stamp, false, false);
                     }
-                    let take = flaw == Flaw::ArrivalOrderTitle
-                        || rec.title.as_ref().is_none_or(|(s, _)| o.stamp > *s);
-                    if take {
-                        rec.title = Some((o.stamp, title.clone()));
-                    }
+                    newer(
+                        &mut rec.title,
+                        o.stamp,
+                        title.clone(),
+                        flaw == Flaw::ArrivalOrderTitle,
+                    );
                     if flaw == Flaw::ResurrectOnLateOp {
                         rec.removed = false;
                         rec.added = true;
                     }
                 }
-                Op::Complete { .. } if flaw != Flaw::DropComplete => rec.done = true,
-                Op::Complete { .. } => {}
+                Op::SetCompleted { done, .. } => match flaw {
+                    Flaw::DropSetCompleted => {}
+                    Flaw::MonotonicDone => {
+                        let on = *done || rec.done.is_some_and(|d| d.1);
+                        newer(&mut rec.done, o.stamp, on, true);
+                    }
+                    _ => newer(&mut rec.done, o.stamp, *done, false),
+                },
                 Op::Remove { .. } if flaw != Flaw::IgnoreRemove => rec.removed = true,
                 Op::Remove { .. } => {}
             }
         }
         fn state(&self) -> State {
+            if self.flaw == Flaw::EraseAll {
+                return State::new();
+            }
             self.recs
                 .iter()
                 .filter(|(_, r)| r.added && !r.removed)
@@ -122,7 +148,7 @@ mod tests {
                         *id,
                         Task {
                             title: r.title.clone().map(|t| t.1).unwrap_or_default(),
-                            done: r.done,
+                            done: r.done.is_some_and(|d| d.1),
                         },
                     )
                 })
@@ -136,6 +162,7 @@ mod tests {
             replicas: 3,
             ops: 300,
             conflict_pct: 60,
+            stale_pct: 40,
         }
     }
 
@@ -152,7 +179,9 @@ mod tests {
             Flaw::IgnoreRemove,
             Flaw::ArrivalOrderTitle,
             Flaw::ResurrectOnLateOp,
-            Flaw::DropComplete,
+            Flaw::DropSetCompleted,
+            Flaw::MonotonicDone,
+            Flaw::EraseAll,
         ] {
             let caught = (0..50)
                 .filter(|s| check(|| Ref::new(flaw), &generate(&params(*s)), 3, *s).is_err())
@@ -162,6 +191,25 @@ mod tests {
                 "oracle missed a broken strategy: caught {caught}/50"
             );
         }
+    }
+
+    #[test]
+    fn omitting_the_final_update_is_caught_when_it_is_visible() {
+        // The last op only changes state if it is a winning write or a remove; count those seeds.
+        let (mut visible, mut caught) = (0, 0);
+        for seed in 0..50 {
+            let ops = generate(&params(seed));
+            let last = ops.last().unwrap();
+            let l = crate::oracle::ledger(&ops);
+            let flaw = Flaw::OmitFinalUpdate(last.stamp);
+            let err = check(|| Ref::new(flaw), &ops, 3, seed).is_err();
+            if l[&last.stamp] == crate::Outcome::Visible && !matches!(last.op, Op::Add { .. }) {
+                visible += 1;
+                caught += err as u32;
+            }
+        }
+        assert!(visible > 10, "too few visible final ops: {visible}");
+        assert!(caught >= visible - 3, "caught {caught}/{visible}");
     }
 
     #[test]
