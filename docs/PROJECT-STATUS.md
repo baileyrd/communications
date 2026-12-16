@@ -1,8 +1,8 @@
 # Communications implementation checkpoint
 
-2026-12-16: #796 round 4 (structured-output interface and gpt-oss reasoning effort, [plan](ROUND4.md)) ran under
-Nano's approval of up to 100 BaileyAi calls. Nano reports no improvement; the scored numbers are not in this
-repo yet. See the outcome in [round 4](ROUND4.md). No further live calls without a new cap.
+2026-12-16: #796 round 4 (structured-output interface and gpt-oss reasoning effort, [plan](ROUND4.md)) was approved at up to 100 BaileyAi calls and is
+reported run. Nano reports no improvement; the scored rows and ledger are not in this repo, so call count,
+cap compliance and the decision rules are not established. See the outcome in [round 4](ROUND4.md). No further live calls without a new cap.
 2026-12-16: #797 (M04) offline half: an independent Python codec (JSON, CSR/1) agrees with the Rust
 probe on 8 positive, 113 negative and 16 semantic-mutant vectors; two spec gaps found; the decision is a draft for Nano.
 See [M04 validation](M04-VALIDATION.md). No model call; a third model family needs a capped live run.

@@ -21,12 +21,12 @@ codecs or any pinned evidence. No model call was made.
 | Compact text | Saves about 560 input tokens a call (1785 to 1222) but loses 65 points. | Rejected by the round 2 rule. | A grammar fix that closes the provenance gap, tested at equal accuracy. |
 | Prompt caching | The fixed prompt is about 52% of receiver input (about 10% of all tokens). Cached tokens are reported as null. | Possible small win, unmeasured. | One live check that cached-token usage is reported by llama-swap. Needs approval. |
 | Incremental semantic updates | No case has a changed report; every case is one shot. | Design only. Assertion ids are stable, so a delta is the changed assertions. | A delta case set and a measured resend cost. |
-| Structured model interface (`response_format` schema or grammar) | Yes, indirectly: JSON strict-parse failures and malformed answers are measured defects. | Tested in [round 4](ROUND4.md): no improvement reported. Drop. | Scored numbers, if they show a case for a different grammar. |
-| Lower reasoning effort (gpt-oss) | Yes: output tokens dominate. | Tested in [round 4](ROUND4.md): no improvement reported. Drop. | Scored numbers, if they show a case for another effort level. |
+| Structured model interface (`response_format` schema or grammar) | Yes, indirectly: JSON strict-parse failures and malformed answers are measured defects. | Run in [round 4](ROUND4.md); no improvement reported, unverified. Parked, not built. | Scored numbers, if they show a case for a different grammar. |
+| Lower reasoning effort (gpt-oss) | Yes: output tokens dominate. | Run in [round 4](ROUND4.md); no improvement reported, unverified. Parked, not built. | Scored numbers, if they show a case for another effort level. |
 
 ## Next
-Round 4 tested both live candidates and Nano reports no improvement (numbers pending export). That leaves
-no measured bottleneck with a candidate that acts on it, so M03 has nothing left to build.
+Round 4 reportedly ran both live candidates and Nano reports no improvement; the results are not verified
+(numbers pending export). On that report M03 has nothing left to build, and it is parked.
 1. Caching and incremental updates stay design-only until a run reports cached-token usage and latency.
 2. Keep `scripts/m03-profile.py` as the check that this review is reproducible from the evidence.
 3. No further live calls without a new cap (D134).
