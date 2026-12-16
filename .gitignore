@@ -6,3 +6,6 @@ round2/target/
 docs/results/live-pilot/
 # round 2 run state: published in sanitized form as docs/results/round2-public/
 docs/results/round2-pilot/
+round3/target/
+# round 3 run state: private, as for earlier rounds
+docs/results/round3-pilot/

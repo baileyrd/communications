@@ -25,6 +25,11 @@ jobs:
       - run: python3 scripts/test-round2-pilot.py
       - run: python3 scripts/round2-summary.py --check
       - run: python3 scripts/m03-profile.py --check
+      - run: cargo +1.98.1 fmt --check --manifest-path round3/Cargo.toml
+      - run: cargo +1.98.1 test --locked --manifest-path round3/Cargo.toml
+      - run: cargo +1.98.1 clippy --all-targets --locked --manifest-path round3/Cargo.toml -- -D warnings
+      - run: cargo +1.98.1 build --release --locked --manifest-path round3/Cargo.toml
+      - run: python3 scripts/test-round3-pilot.py
       - run: python3 scripts/validate-golden-results.py
       - run: python3 scripts/audit-pinned-pilot.py
       - run: python3 scripts/test-expanded-pilot.py

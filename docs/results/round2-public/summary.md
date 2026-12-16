@@ -38,3 +38,21 @@ A direction pairs a fixed sender with a fixed receiver, so sender and receiver e
 
 - JSON beats prose if it gets at least 10 points more assertions right: +33.3 points, yes.
 - Compact beats JSON if within 5 points and its message plus grammar is at least 20% fewer bytes: -65.0 points, 62.0% fewer mean bytes (1485 against 3909), no.
+
+
+## After the run: the confidence field
+
+Added after seeing the results; not a preset rule. Well-formed answers only.
+
+| Receiver | Arm | Stated confidences kept | Assertions right with `uncertainty` ignored |
+|---|---|---|---|
+| gpt-oss-120b | direct | 26/128 | 99.4% |
+| gpt-oss-120b | prose | 25/121 | 98.0% |
+| gpt-oss-120b | json | 114/114 | 100.0% |
+| gpt-oss-120b | compact | 6/128 | 83.4% |
+| qwen3.6-35b-a3b | direct | 128/128 | 100.0% |
+| qwen3.6-35b-a3b | prose | 113/113 | 99.3% |
+| qwen3.6-35b-a3b | json | 110/110 | 100.0% |
+| qwen3.6-35b-a3b | compact | 114/114 | 50.0% |
+
+Both receivers together, `uncertainty` ignored: direct 99.7%, prose 98.6%, json 100.0%, compact 67.6%.
