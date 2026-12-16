@@ -2,6 +2,9 @@
 
 2026-12-16: #796 round 4 is built offline, not run: structured-output interface and gpt-oss reasoning effort,
 [plan and decision rules](ROUND4.md). Nano approved up to 100 calls on BaileyAi; the plan is 60. No model call yet.
+2026-12-16: #797 (M04) offline half: an independent Python codec (JSON, CSR/1) agrees with the Rust
+probe on 8 positive, 113 negative and 16 semantic-mutant vectors; two spec gaps found; the decision is a draft for Nano.
+See [M04 validation](M04-VALIDATION.md). No model call; a third model family needs a capped live run.
 
 2026-12-15: #796 (M03) offline review: the [cost profile](M03-PROFILE.md) and [optimization review](M03-OPTIMIZATION.md)
 find output tokens about 80% of the total and no size bottleneck; live candidates go to round 3 under #795. No model call.
