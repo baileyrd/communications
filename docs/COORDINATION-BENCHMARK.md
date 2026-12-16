@@ -150,21 +150,24 @@ state-synchronisation work was done. Treat section 2 as a starting reading list.
 v0.3.0 (`COORDINATION-DESIGN-v0.3.0.md`) is a reviewed design with recommended defaults that Nano
 has not yet confirmed one by one. Its recommended next action is Stage 0 and 1: contract, traces,
 oracle, simulator, broken-strategy tests. `coord-core` slice 1 covers part of that. Differences,
-for the next slice to decide (card #1557):
+for the next slice to decide (card #1557). Nano said "Close the gaps first" on 2026-12-16; the rows marked Done are closed in this PR:
 
 | v0.3.0 | `coord-core` slice 1 | Action |
 | --- | --- | --- |
 | Remove permanent, no resurrection (5.1) | Same | None |
 | Single-valued title, greatest write stamp wins (5.1) | Same, `Stamp` total order | None |
-| `completed` is a register under the same stamp rule (5.1 `SetCompleted`) | `done` is monotonic, any `Complete` sets it | Align: make `done` a stamped register, or record the deviation |
-| Edit on unknown or retired ID is buffered or explicitly rejected, never silently dropped (5.1, G05) | Oracle ignores it | Add an explicit outcome |
-| Every accepted op gets a classified outcome: visible, superseded, retired, rejected (6.3) | Oracle returns final state only | Add a verification ledger |
-| Causal supersession from origin-observed dependencies (G01, 6.4) | Stamps only, no recorded dependencies | Add before `crdt-delta` |
+| `completed` is a register under the same stamp rule (5.1 `SetCompleted`) | Done: `Op::SetCompleted { id, done }`, stamped register | None |
+| Edit on unknown or retired ID is buffered or explicitly rejected, never silently dropped (5.1, G05) | Done: `Outcome::Rejected` (never added) or `Retired` (removed) | None |
+| Every accepted op gets a classified outcome: visible, superseded, retired, rejected (6.3) | Done: `oracle::ledger` classifies every op by stamp | None |
+| Causal supersession from origin-observed dependencies (G01, 6.4) | Done: `StampedOp::deps`, `oracle::validate`, `Outcome::Superseded` vs `ConcurrentLoser`; workload knob `stale_pct` | None |
 | `ReplicaId = (AgentId, IncarnationId)`, unique `OpId` (5.1) | `ReplicaId = u8`, `Stamp` | Defer until restart tests |
 | Independent seeded streams for workload and faults (G07, 8) | One splitmix64 stream, workload only | Fix when the simulator lands |
 | Reorder op deferred, key grammar first (5.2, G06) | Reorder out of slice 1 | Consistent |
-| Broken-strategy controls: erase all, omit final update, wrong winner, resurrect, unconfirmed prediction (6) | Flaws: ignore remove, arrival-order title, resurrect, drop complete. Missing: erase all, omit final update, unconfirmed prediction | Add with `predict` |
+| Broken-strategy controls: erase all, omit final update, wrong winner, resurrect, unconfirmed prediction (6) | Flaws: ignore remove, arrival-order title, resurrect, drop set-completed, monotonic done, erase all, omit final update. Missing: unconfirmed prediction | Add with `predict` |
 | Track split: controlled vs systems (4) | Track A (offline) vs B (model, gated) | Orthogonal; keep both |
 
+The `coord-core` change is the only code here: `Op::Complete` became `Op::SetCompleted`, `StampedOp`
+gained `deps`, `Params` gained `stale_pct`, and the oracle gained `ledger` and `validate`.
+
 Gaps G08 to G12 (tail-loss recovery, byte accounting, CPU and freshness metrics, baseline lifecycle,
-scale) bind the simulator and strategy slices, not slice 1. No code changed in this reconciliation.
+scale) bind the simulator and strategy slices, not slice 1.
