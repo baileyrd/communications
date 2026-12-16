@@ -1,5 +1,8 @@
 # Communications implementation checkpoint
 
+2026-12-16: #796 round 4 is built offline, not run: structured-output interface and gpt-oss reasoning effort,
+[plan and decision rules](ROUND4.md). Nano approved up to 100 calls on BaileyAi; the plan is 60. No model call yet.
+
 2026-12-15: #796 (M03) offline review: the [cost profile](M03-PROFILE.md) and [optimization review](M03-OPTIMIZATION.md)
 find output tokens about 80% of the total and no size bottleneck; live candidates go to round 3 under #795. No model call.
 
