@@ -116,11 +116,19 @@ pub fn ledger(ops: &[StampedOp]) -> BTreeMap<Stamp, Outcome> {
         .collect()
 }
 
-/// Rejects a trace whose recorded dependencies cannot be real: each must exist, target the same
-/// task and carry a lower stamp (so a causal successor can never lose to its predecessor).
+/// Rejects a trace that cannot be real: one stamp carrying two different ops, or dependencies
+/// that are unknown, on another task, not lower-stamped, not transitively closed, or missing the
+/// writer's own earlier ops on the task (a writer observes its own writes). Identical duplicate
+/// deliveries are fine.
 pub fn validate(ops: &[StampedOp]) -> Result<(), String> {
-    let by = dedupe(ops);
+    let mut by = ByStamp::new();
+    for o in ops {
+        if by.insert(o.stamp, o).is_some_and(|prev| prev != o) {
+            return Err(format!("stamp {:?} carries conflicting ops", o.stamp));
+        }
+    }
     for o in by.values() {
+        let deps: BTreeSet<Stamp> = o.deps.iter().copied().collect();
         for d in &o.deps {
             let Some(dep) = by.get(d) else {
                 return Err(format!("op {:?} depends on unknown {d:?}", o.stamp));
@@ -128,6 +136,24 @@ pub fn validate(ops: &[StampedOp]) -> Result<(), String> {
             if dep.op.id() != o.op.id() || *d >= o.stamp {
                 return Err(format!("op {:?} has invalid dependency {d:?}", o.stamp));
             }
+            if let Some(m) = dep.deps.iter().find(|m| !deps.contains(m)) {
+                return Err(format!(
+                    "op {:?} omits {m:?}, a dependency of {d:?}",
+                    o.stamp
+                ));
+            }
+        }
+        let own_missing = by.values().find(|p| {
+            p.stamp < o.stamp
+                && p.stamp.replica == o.stamp.replica
+                && p.op.id() == o.op.id()
+                && !deps.contains(&p.stamp)
+        });
+        if let Some(p) = own_missing {
+            return Err(format!(
+                "op {:?} omits its writer's earlier op {:?}",
+                o.stamp, p.stamp
+            ));
         }
     }
     Ok(())
@@ -137,12 +163,15 @@ pub fn validate(ops: &[StampedOp]) -> Result<(), String> {
 mod tests {
     use super::*;
 
-    fn s(t: u64) -> Stamp {
+    fn sr(t: u64, replica: u8) -> Stamp {
         Stamp {
             time: t,
-            replica: 0,
+            replica,
             seq: t as u32,
         }
+    }
+    fn s(t: u64) -> Stamp {
+        sr(t, 0)
     }
     fn op(t: u64, op: Op) -> StampedOp {
         StampedOp {
@@ -224,10 +253,13 @@ mod tests {
         assert_eq!(l[&s(3)], Outcome::Superseded);
         assert_eq!(l[&s(4)], Outcome::Visible);
         // A write whose origin never saw 2 to 4 wins on stamp; those three lose concurrently.
-        ops.push(after(5, &[1], edit(1, "e")));
+        let mut other = after(5, &[1], edit(1, "e"));
+        other.stamp = sr(5, 1); // a second writer who never saw 2 to 4
+        ops.push(other);
+        validate(&ops).unwrap();
         let l = ledger(&ops);
         assert_eq!(expected(&ops)[&1].title, "e");
-        assert_eq!(l[&s(5)], Outcome::Visible);
+        assert_eq!(l[&sr(5, 1)], Outcome::Visible);
         for t in 2..=4 {
             assert_eq!(l[&s(t)], Outcome::ConcurrentLoser);
         }
@@ -248,5 +280,28 @@ mod tests {
             after(3, &[2], edit(1, "c")),
         ];
         assert!(validate(&other_task).is_err());
+    }
+
+    #[test]
+    fn validate_rejects_conflicting_stamps_but_allows_identical_duplicates() {
+        let a = op(1, add(1, "a"));
+        let clash = op(1, Op::Remove { id: 1 });
+        assert!(validate(&[a.clone(), clash.clone()]).is_err());
+        assert!(validate(&[clash, a.clone()]).is_err());
+        assert!(validate(&[a.clone(), a]).is_ok());
+    }
+
+    #[test]
+    fn validate_requires_own_writes_and_closed_dependencies() {
+        let own_omitted = [
+            op(1, add(1, "a")),
+            after(2, &[1], edit(1, "b")),
+            after(3, &[1], edit(1, "c")), // same writer, omits its own op 2
+        ];
+        assert!(validate(&own_omitted).is_err());
+        let mut by_two = after(3, &[2], edit(1, "c")); // other writer sees 2 but not its dep 1
+        by_two.stamp = sr(3, 1);
+        let open = [op(1, add(1, "a")), after(2, &[1], edit(1, "b")), by_two];
+        assert!(validate(&open).is_err());
     }
 }
