@@ -6,6 +6,8 @@
 probe on 8 positive, 113 negative and 16 semantic-mutant vectors; two spec gaps found; the decision is a draft for Nano.
 See [M04 validation](M04-VALIDATION.md). No model call; a third model family needs a capped live run.
 
+2026-12-16: [M04 interim decision](M04-DECISION.md) drafted from existing evidence (no experiment or model call), alongside the M04 validation above: not justified as a model-facing interface so far (the validated JSON/CSR/1 interchange and storage result stands); #797 not closed; M05's disposition stays on its card.
+
 2026-12-15: #796 (M03) offline review: the [cost profile](M03-PROFILE.md) and [optimization review](M03-OPTIMIZATION.md)
 find output tokens about 80% of the total and no size bottleneck; live candidates go to round 3 under #795. No model call.
 
