@@ -1,8 +1,7 @@
 # Round 4: does a structured-output interface or lower reasoning effort help? (#796)
 
-**Built and tested offline. No model call has been made.** Nano approved both tests at a ceiling of
-100 calls on BaileyAi, no paid APIs (2026-12-16). The plan is 60 calls with a cap of 72. A live run still
-needs a reviewed commit and a machine with a route to BaileyAi.
+**Built offline. Reported as run; unverified (see Outcome).** Nano approved both tests at a ceiling of
+100 calls on BaileyAi, no paid APIs (2026-12-16). The plan is 60 calls with a cap of 72. A live run needed a reviewed commit and a machine with a route to BaileyAi.
 
 ## Why
 The [M03 review](M03-OPTIMIZATION.md) found no size bottleneck: output tokens (hidden reasoning plus
@@ -46,3 +45,11 @@ python3 scripts/round4-pilot.py score                      # offline
 ```
 State is in `docs/results/round4-pilot/` (private, gitignored) with its checkpoint in
 `~/.communications-live-pilot-r4/`. The runner builds the round 3 probe (`round3/`), so no new crate.
+
+## Outcome
+Nano reported on 2026-12-16 that the results came back and showed **no improvement**. That is his
+summary only: the ledger and scored rows are not in this repository, so no per-variant figure,
+call count or decision-rule result is recorded here, and none should be quoted until they are
+exported (`score`, then `export`) and added under `docs/results/round4-public/`. Until then the exact call
+count, whether the cap was kept and whether either decision rule was met are **not established**. His report
+explains parking round 4; it does not verify the run. Nothing more is called without a new cap.
